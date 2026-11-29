@@ -117,7 +117,7 @@ footer button:disabled{opacity:.4;cursor:not-allowed}
 const $ = s => document.querySelector(s);
 const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 // Данные из личного кабинета Metered (TURN Server -> Credentials). Вставьте свои — старые уже засвечены в переписке.
-const TURN_HOST = 'standard.relay.metered.ca', TURN_USER = 'ВАШ_ЛОГИН', TURN_PASS = 'ВАШ_ПАРОЛЬ';
+const TURN_HOST = 'turn:standard.relay.metered.ca:80', TURN_USER = '7938126a7de417ff90500854', TURN_PASS = 'gxxL7QysHjrrwUF/';
 const TURN = [
   { urls: 'stun:stun.relay.metered.ca:80' },
   { urls: 'turn:' + TURN_HOST + ':80', username: TURN_USER, credential: TURN_PASS },
