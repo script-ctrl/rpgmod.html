@@ -11,6 +11,7 @@ html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--text);font:15px/1.4 "Segoe UI",system-ui,sans-serif}
 button,input{font:inherit;color:inherit}
 .hidden{display:none!important}
+/* вход */
 #join{min-height:100%;display:grid;place-items:center;padding:24px}
 #join form{width:min(380px,100%);display:grid;gap:12px}
 #join h1{margin:0 0 4px;font-size:28px;letter-spacing:-.02em}
@@ -23,6 +24,7 @@ input:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline
 .chk{display:flex;gap:8px;align-items:center;color:var(--text)}
 .chk input{width:auto}
 .hint{font-size:13px;color:var(--dim);margin:0}
+/* комната */
 #app{height:100%;display:flex;flex-direction:column}
 header{display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid var(--line)}
 header b{font-size:16px}
@@ -35,13 +37,7 @@ header b{font-size:16px}
 #strip .tile{flex:none;width:96px;aspect-ratio:3/4;height:auto}
 #strip .tile .label{font-size:11px;padding:2px 6px}
 #strip .tile .av{font-size:18px}
-@media (max-width:480px){
-  footer{padding:8px;gap:6px}
-  footer button{padding:8px 12px;font-size:13px}
-  #musicbar{padding:6px 10px;gap:8px}
-  #ytbox{width:140px;height:79px}
-}
-.tile{position:relative;aspect-ratio:16/10;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden;display:grid;place-items:center}
+.tile{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden;display:grid;place-items:center}
 .tile.speaking{border-color:var(--ok);box-shadow:0 0 0 1px var(--ok)}
 .tile video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .tile .av{width:clamp(36px,25%,72px);height:clamp(36px,25%,72px);border-radius:50%;background:var(--line);display:grid;place-items:center;font-size:26px;font-weight:600}
@@ -57,6 +53,7 @@ header b{font-size:16px}
 #recmeter{color:var(--dim);font:12px ui-monospace,Menlo,monospace}
 #recbanner{background:var(--bad);color:#fff;border-radius:6px;padding:3px 10px;font-size:13px}
 #musicbar{display:flex;gap:14px;align-items:center;padding:8px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+/* на плеер нельзя нажимать: паузой управляет только админ. Прозрачный слой перехватывает клики поверх iframe */
 #ytbox{position:relative;width:320px;height:180px;background:#000;border-radius:8px;overflow:hidden;flex:none;pointer-events:none}
 #ytbox::after{content:"";position:absolute;inset:0;pointer-events:auto}
 #mresume{justify-self:start;background:var(--accent);color:#fff;border:0;border-radius:8px;padding:8px 14px;cursor:pointer}
@@ -69,6 +66,7 @@ header b{font-size:16px}
 #devpanel{position:fixed;left:50%;bottom:72px;transform:translateX(-50%);z-index:5;width:min(92vw,360px);max-height:60vh;overflow:auto;display:grid;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;box-shadow:0 8px 30px #0008}
 #devpanel label{display:grid;gap:4px;color:var(--dim);font-size:13px}
 #devpanel select{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px;color:var(--text);width:100%}
+/* панель управления */
 footer{display:flex;justify-content:center;gap:10px;padding:12px;border-top:1px solid var(--line);flex-wrap:wrap}
 footer button{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:10px 18px;cursor:pointer}
 footer button:hover{border-color:var(--dim)}
@@ -76,6 +74,12 @@ footer button.off{background:var(--bad);border-color:var(--bad)}
 footer button.on{background:var(--accent);border-color:var(--accent)}
 footer button:disabled{opacity:.4;cursor:not-allowed}
 #leave{background:var(--bad);border-color:var(--bad)}
+@media (max-width:480px){
+  footer{padding:8px;gap:6px}
+  footer button{padding:8px 12px;font-size:13px}
+  #musicbar{padding:6px 10px;gap:8px}
+  #ytbox{width:140px;height:79px}
+}
 </style>
 </head>
 <body>
@@ -105,10 +109,10 @@ footer button:disabled{opacity:.4;cursor:not-allowed}
       <label>Громкость музыки <input id="mvol" type="range" min="0" max="100" value="60"></label>
     </div>
   </div>
-<main id="main">
-  <div id="spotlight"></div>
-  <div id="strip"></div>
-</main>
+  <main id="main">
+    <div id="spotlight"></div>
+    <div id="strip"></div>
+  </main>
   <div id="devpanel" class="hidden">
     <label>Микрофон<select id="micsel"></select></label>
     <label>Камера<select id="camsel"></select></label>
@@ -129,7 +133,7 @@ footer button:disabled{opacity:.4;cursor:not-allowed}
 <script>
 const $ = s => document.querySelector(s);
 const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-// Данные из личного кабинета Metered (TURN Server -> Credentials). Вставьте свои — старые уже засвечены в переписке.
+// Данные из личного кабинета Metered (TURN Server -> Credentials). Хост — только имя хоста, без "turn:" и без порта.
 const TURN_HOST = 'standard.relay.metered.ca', TURN_USER = '7938126a7de417ff90500854', TURN_PASS = 'gxxL7QysHjrrwUF/';
 const TURN = [
   { urls: 'stun:stun.relay.metered.ca:80' },
@@ -158,14 +162,14 @@ const analysers = new Map(); // id -> {analyser, buf} для индикатор�
 let monitorCtx = null;          // через него же идёт звук собеседников — на iPhone это чинит баг с "трубкой" вместо динамика
 let currentFacing = 'user';
 
-// Не даём экрану админа гаснуть, пока он держит комнату открытой — иначе браузер-«хаб» замирает и комната рушится у всех.
+// Не даём экрану гаснуть, пока человек в комнате — иначе браузер замирает в фоне (особенно критично для админа-«хаба»).
 let wakeLock = null;
 async function keepAwake() {
   try { wakeLock = await navigator.wakeLock.request('screen'); } catch {}
 }
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState !== 'visible') return;
-  if (isAdmin) keepAwake();
+  keepAwake();
   if (monitorCtx && monitorCtx.state === 'suspended') monitorCtx.resume().catch(() => {});
   if (myId) send({ type: 'ping' });                 // сразу подтверждаем присутствие после возврата из фона/разблокировки
   peers.forEach(p => {
@@ -173,6 +177,8 @@ document.addEventListener('visibilitychange', () => {
     if (st === 'failed' || st === 'disconnected') p.pc.restartIce();
   });
 });
+// Закрытие вкладки/уход со страницы — рвём соединение сразу, не дожидаясь таймаута у остальных.
+window.addEventListener('pagehide', () => { if (myId && !leaving) net.close(); });
 
 // --- Связь без своего сервера: бесплатный облачный сигналинг PeerJS. Админ = «хаб» комнаты прямо в его браузере ---
 const MAX = 20;
@@ -322,7 +328,7 @@ function startGuest(hostId, name) {
     });
     conn.on('data', m => onMsg(m));
     conn.on('close', () => { if (myId && !leaving) reconnectGuest(); });
-    conn.on('error', () => { if (myId && !leaving) reconnectGuest(); });  // на мобильной сети 'close' не всегда приходит вовреме
+    conn.on('error', () => { if (myId && !leaving) reconnectGuest(); });  // на мобильной сети 'close' не всегда приходит вовремя
   }
   function reconnectGuest() {
     if (reconnecting) return;
@@ -365,6 +371,7 @@ async function onMsg(m) {
       if (micTrack) attachAnalyser(myId, localStream);
       applyBroadcast(); applyMusic(m.music); setRec(m.recording); render();
       pushState();
+      keepAwake();
       break;
     case 'peer-joined': info.set(m.peer.id, m.peer); connect(m.peer, false); render(); break;
     case 'peer-left':
@@ -669,7 +676,7 @@ setInterval(() => {
   const now = yt.getCurrentTime();
   const expected = expectTime == null ? now : expectTime + (Date.now() - lastTick) / 1000;
   if (expectTime != null && Math.abs(now - expected) > 2) {
-    send({ type: 'music', videoId: music.videoId, playing: true, time: now });
+    send({ type: 'music', videoId: music.videoId, playing: true, time: now });   // перемотка
   } else {
     send({ type: 'music-sync', videoId: music.videoId, time: now });
   }
@@ -686,9 +693,14 @@ $('#mpause').onclick = () => music && send({ type: 'music', videoId: music.video
 $('#mstop').onclick = () => send({ type: 'music', videoId: null });
 $('#mvol').oninput = e => ytReady && yt.setVolume(+e.target.value);
 
-// --- запись всей комнаты в видео (mp4): плитки участников + все голоса ---
-// Файл скачивается в браузере того, кто нажал «Запись» — на сервер ничего не отправляется.
+// --- запись всей комнаты в видео: плитки участников + все голоса ---
+// На компьютере (Chrome/Edge с поддержкой File System Access API) файл пишется СРАЗУ на диск по мере записи —
+// это не только защищает длинную (например, 2-часовую) запись от потери при падении вкладки, но и не копит
+// гигабайты в оперативной памяти браузера, что особенно важно, если параллельно открыто много других программ.
+// Если такой возможности нет (телефон, Safari, старый браузер) — используется старый способ: всё держится в
+// памяти и скачивается одним файлом по окончании записи.
 let rec = null, actx = null, dest = null, cvs = null, drawTimer = null, recChunks = [], recExt = 'webm';
+let fsWritable = null, fsWriteQueue = Promise.resolve();
 const recSrc = new Map();
 function addRecSrc(key, stream) {
   if (!actx || recSrc.has(key) || !stream.getAudioTracks().length) return;
@@ -778,11 +790,25 @@ async function startRec() {
   } catch { if (micTrack) addRecSrc('me', new MediaStream([micTrack])); }
   drawFrame(); drawTimer = startTicker(drawFrame, 40);
   const out = new MediaStream([cvs.captureStream(25).getVideoTracks()[0], ...dest.stream.getAudioTracks()]);
-  const mime = ['video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4;codecs=avc1.64001F,mp4a.40.2',
-    'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'].find(t => MediaRecorder.isTypeSupported(t));
-  try { rec = new MediaRecorder(out, { mimeType: mime, videoBitsPerSecond: 4000000, audioBitsPerSecond: 192000 }); }
+  // Если пишем напрямую на диск — используем только webm (vp9/opus), это самый надёжный формат в MediaRecorder у Chrome.
+  // Если пишем в память (без доступа к диску) — пробуем сначала mp4 (удобнее для воспроизведения на телефоне/в QuickTime).
+  const mimeCandidates = fsWritable
+    ? ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm']
+    : ['video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4;codecs=avc1.64001F,mp4a.40.2',
+       'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'];
+  const mime = mimeCandidates.find(t => MediaRecorder.isTypeSupported(t));
+  // Сниженный битрейт по умолчанию — меньше нагрузка на CPU/память при длинных записях.
+  try { rec = new MediaRecorder(out, { mimeType: mime, videoBitsPerSecond: 2000000, audioBitsPerSecond: 160000 }); }
   catch { endCapture(); alert('Браузер не умеет записывать видео. Используйте Chrome.'); return null; }
-  recChunks = []; rec.ondataavailable = e => { if (e.data.size) recChunks.push(e.data); };
+  recChunks = [];
+  rec.ondataavailable = e => {
+    if (!e.data.size) return;
+    if (fsWritable) {
+      fsWriteQueue = fsWriteQueue.then(() => fsWritable.write(e.data)).catch(err => console.warn('Ошибка записи на диск:', err));
+    } else {
+      recChunks.push(e.data);
+    }
+  };
   rec.start(1000); startMeter();
   recExt = rec.mimeType.includes('mp4') ? 'mp4' : 'webm';
   return recExt;
@@ -790,18 +816,25 @@ async function startRec() {
 function stopRec() {
   return new Promise((res) => {
     try {
-      rec.onstop = () => {
+      rec.onstop = async () => {
         try {
-          const type = rec.mimeType || 'video/webm', a = document.createElement('a');
-          a.href = URL.createObjectURL(new Blob(recChunks, { type }));
-          a.download = `voicehub-${$('#room').value}-${new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-')}.${recExt}`;
-          document.body.append(a); a.click(); setTimeout(() => { a.remove(); URL.revokeObjectURL(a.href); }, 5000);
-        } finally {
-          recChunks = []; endCapture(); rec = null; res();
+          if (fsWritable) {
+            await fsWriteQueue;
+            await fsWritable.close();
+            alert('Запись сохранена в выбранный файл на диске.');
+          } else {
+            const type = rec.mimeType || 'video/webm', a = document.createElement('a');
+            a.href = URL.createObjectURL(new Blob(recChunks, { type }));
+            a.download = `voicehub-${$('#room').value}-${new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-')}.${recExt}`;
+            document.body.append(a); a.click(); setTimeout(() => { a.remove(); URL.revokeObjectURL(a.href); }, 5000);
+          }
+        } catch (e) { console.warn(e); }
+        finally {
+          recChunks = []; fsWritable = null; endCapture(); rec = null; res();
         }
       };
       rec.stop();
-    } catch (e) { console.warn(e); endCapture(); rec = null; res(); }
+    } catch (e) { console.warn(e); fsWritable = null; endCapture(); rec = null; res(); }
   });
 }
 function setRec(on) {
@@ -812,7 +845,22 @@ function setRec(on) {
 $('#rec').onclick = async () => {
   if (!rec) {
     if (isMobile && !confirm('На телефоне запись не захватывает фоновую музыку с YouTube — будут только голоса участников. Продолжить?')) return;
-    const ext = await startRec(); if (ext) send({ type: 'recording', on: true, ext });
+    fsWritable = null;
+    if (!isMobile && window.showSaveFilePicker) {
+      if (confirm('Сохранять запись сразу на диск по мере записи? Это надёжнее для долгих записей (защита от потери при сбое) и не нагружает память браузера. Нажмите "Отмена", чтобы вместо этого скачать файл одним куском после остановки.')) {
+        try {
+          const handle = await window.showSaveFilePicker({
+            suggestedName: `voicehub-${$('#room').value}-${new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-')}.webm`,
+            types: [{ description: 'Видео WebM', accept: { 'video/webm': ['.webm'] } }]
+          });
+          fsWritable = await handle.createWritable();
+        } catch (e) { fsWritable = null; }   // пользователь отменил выбор файла — продолжаем в режиме "в памяти"
+      }
+    } else if (!isMobile) {
+      alert('Этот браузер не поддерживает прямую запись на диск — файл будет собран в памяти и скачан целиком после остановки записи. Для долгой записи закройте лишние вкладки и программы заранее.');
+    }
+    const ext = await startRec();
+    if (ext) send({ type: 'recording', on: true, ext });
   } else { await stopRec(); send({ type: 'recording', on: false }); }
 };
 
@@ -828,12 +876,13 @@ function tryPlay(t) {
   });
 }
 function featuredId() {
-  for (const p of info.values()) if (p.admin) return p.id;
-  return info.size ? [...info.keys()][0] : myId;
+  for (const p of info.values()) if (p.admin) return p.id;   // приоритет — камера админа
+  return info.size ? [...info.keys()][0] : myId;              // фолбэк, если админа нет в списке
 }
 function createTile(p, isFeatured) {
   const el = document.createElement('div'); el.className = 'tile'; el.dataset.id = p.id;
   const video = document.createElement('video'); video.autoplay = true; video.playsInline = true; video.muted = true;
+  // звук собеседников всегда идёт через AudioContext (attachAnalyser), видео-тег только для картинки с камеры
   const av = document.createElement('div'); av.className = 'av';
   const label = document.createElement('div'); label.className = 'label';
   const tag = document.createElement('span'); tag.className = 'tag'; tag.textContent = 'админ';
@@ -855,7 +904,7 @@ function createTile(p, isFeatured) {
 function updateTile(p, isFeatured) {
   let t = tiles.get(p.id);
   if (!t) t = createTile(p, isFeatured);
-  else if (t.featured !== isFeatured) {
+  else if (t.featured !== isFeatured) {                        // статус «главный» сменился — переносим плитку в другой контейнер
     t.featured = isFeatured;
     (isFeatured ? $('#spotlight') : $('#strip')).append(t.el);
   }
