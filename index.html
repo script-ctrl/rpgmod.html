@@ -827,10 +827,13 @@ function tryPlay(t) {
     t.el.append(b); t.soundBtn = b;
   });
 }
-function createTile(p) {
+function featuredId() {
+  for (const p of info.values()) if (p.admin) return p.id;
+  return info.size ? [...info.keys()][0] : myId;
+}
+function createTile(p, isFeatured) {
   const el = document.createElement('div'); el.className = 'tile'; el.dataset.id = p.id;
   const video = document.createElement('video'); video.autoplay = true; video.playsInline = true; video.muted = true;
-  // звук собеседников всегда идёт через AudioContext (attachAnalyser), видео-тег только для картинки с камеры
   const av = document.createElement('div'); av.className = 'av';
   const label = document.createElement('div'); label.className = 'label';
   const tag = document.createElement('span'); tag.className = 'tag'; tag.textContent = 'админ';
@@ -844,14 +847,18 @@ function createTile(p) {
     const kb = document.createElement('button'); kb.textContent = 'Исключить'; kb.onclick = () => send({ type: 'kick', to: p.id });
     adm.append(mb, kb); el.append(adm);
   }
-  $('#grid').append(el);
-  const t = { el, video, av, tag, nameEl, micEl };
+  (isFeatured ? $('#spotlight') : $('#strip')).append(el);
+  const t = { el, video, av, tag, nameEl, micEl, featured: isFeatured };
   tiles.set(p.id, t);
   return t;
 }
-function updateTile(p) {
+function updateTile(p, isFeatured) {
   let t = tiles.get(p.id);
-  if (!t) t = createTile(p);
+  if (!t) t = createTile(p, isFeatured);
+  else if (t.featured !== isFeatured) {
+    t.featured = isFeatured;
+    (isFeatured ? $('#spotlight') : $('#strip')).append(t.el);
+  }
   const me = p.id === myId;
   t.el.classList.toggle('cam', !!p.cam);
   t.tag.style.display = p.admin ? '' : 'none';
@@ -871,7 +878,8 @@ function render() {
   $('#count').textContent = `${info.size} / 20`;
   const ids = new Set(info.keys());
   tiles.forEach((t, id) => { if (!ids.has(id)) { t.el.remove(); tiles.delete(id); } });
-  info.forEach(p => updateTile(p));
+  const fId = featuredId();
+  info.forEach(p => updateTile(p, p.id === fId));
 }
 </script>
 </body>
