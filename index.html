@@ -80,6 +80,30 @@ footer button:disabled{opacity:.4;cursor:not-allowed}
   #musicbar{padding:6px 10px;gap:8px}
   #ytbox{width:140px;height:79px}
 }
+/* профиль / уровни / достижения */
+.profile-strip{margin-top:4px;text-align:center}
+.linklike{background:none;border:0;color:var(--dim);text-decoration:underline;cursor:pointer;padding:4px;font-size:13px}
+.modal-overlay{position:fixed;inset:0;background:#000a;z-index:50;display:grid;place-items:center;padding:20px}
+.modal{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;width:min(420px,100%);max-height:85vh;overflow:auto;position:relative;display:grid;gap:10px}
+.modal-close{position:absolute;right:12px;top:12px;background:none;border:0;color:var(--dim);font-size:18px;cursor:pointer}
+.modal h2{margin:0}
+.modal h3{margin:8px 0 0;font-size:14px;color:var(--dim)}
+.profile-btns{display:flex;gap:8px;margin-top:4px}
+.profile-btns button{flex:1}
+.err-text{color:var(--bad);font-size:13px;min-height:1.2em;margin:0}
+.plevel{display:flex;align-items:center;gap:12px}
+.pavatar{width:48px;height:48px;border-radius:50%;background:var(--accent);display:grid;place-items:center;font-weight:700;font-size:18px;flex:none;color:#fff}
+.pname{font-weight:600}
+.pxpbar{background:var(--bg);border:1px solid var(--line);border-radius:999px;height:10px;overflow:hidden}
+.pxpfill{background:var(--accent);height:100%;width:0;transition:width .3s}
+.pach-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
+.pach{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px;text-align:center;opacity:.5}
+.pach.got{opacity:1;border-color:var(--ok)}
+.pach-ic{font-size:20px}
+.pach-name{font-size:12px;font-weight:600;margin-top:4px}
+.pach-desc{font-size:11px;color:var(--dim)}
+.vh-toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--accent);color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;font-weight:600;z-index:60;box-shadow:0 8px 24px #0006;animation:vhtoastin .3s ease}
+@keyframes vhtoastin{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}
 </style>
 </head>
 <body>
@@ -93,6 +117,7 @@ footer button:disabled{opacity:.4;cursor:not-allowed}
     <p id="err"></p>
     <button class="primary">Войти в комнату</button>
   </form>
+  <div class="profile-strip"><button id="profileToggle" type="button" class="linklike">Войти в профиль (необязательно)</button></div>
 </section>
 
 <section id="app" class="hidden">
@@ -124,17 +149,46 @@ footer button:disabled{opacity:.4;cursor:not-allowed}
     <button id="bc" class="hidden">Эфир администратора</button>
     <button id="muteall" class="hidden">Выключить всем микрофон</button>
     <button id="dev">Устройства</button>
+    <button id="profileBtn">Профиль</button>
     <button id="rec" class="hidden">Запись</button>
     <button id="leave">Выйти</button>
   </footer>
 </section>
+
+<div id="profileModal" class="hidden modal-overlay">
+  <div class="modal">
+    <button id="profileClose" class="modal-close">✕</button>
+    <div id="profileLoggedOut">
+      <h2>Профиль</h2>
+      <p class="hint">Копите опыт, повышайте уровень и собирайте ачивки за использование VoiceHub. Прогресс сохраняется на аккаунте и виден с любого устройства.</p>
+      <input id="pUser" placeholder="Имя пользователя (лат. буквы, цифры, _)" maxlength="20">
+      <input id="pPass" type="password" placeholder="Пароль (мин. 6 символов)">
+      <p id="pErr" class="err-text"></p>
+      <div class="profile-btns">
+        <button id="pLogin" class="primary">Войти</button>
+        <button id="pRegister">Создать аккаунт</button>
+      </div>
+    </div>
+    <div id="profileLoggedIn" class="hidden">
+      <div class="plevel">
+        <div id="pAvatar" class="pavatar">1</div>
+        <div><div id="pName" class="pname"></div><div id="pLevelLabel">Уровень 1</div></div>
+      </div>
+      <div class="pxpbar"><div id="pxpfill" class="pxpfill"></div></div>
+      <div id="pxptext" class="hint"></div>
+      <h3>Достижения</h3>
+      <div id="pAch" class="pach-grid"></div>
+      <button id="pLogout">Выйти из аккаунта</button>
+    </div>
+  </div>
+</div>
 
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 const $ = s => document.querySelector(s);
 const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 // Данные из личного кабинета Metered (TURN Server -> Credentials). Хост — только имя хоста, без "turn:" и без порта.
-const TURN_HOST = 'standard.relay.metered.ca', TURN_USER = '7938126a7de417ff90500854', TURN_PASS = 'gxxL7QysHjrrwUF/';
+const TURN_HOST = 'standard.relay.metered.ca', TURN_USER = 'ВАШ_ЛОГИН', TURN_PASS = 'ВАШ_ПАРОЛЬ';
 const TURN = [
   { urls: 'stun:stun.relay.metered.ca:80' },
   { urls: 'turn:' + TURN_HOST + ':80', username: TURN_USER, credential: TURN_PASS },
@@ -288,6 +342,14 @@ function startHost(hostId, name) {
         conn.on('data', m => {
           if (!c && m.type === 'join') {
             if (hub.clients.size >= MAX) { conn.send({ type: 'error', text: `Комната заполнена (максимум ${MAX}).` }); setTimeout(() => conn.close(), 300); return; }
+            if (m.prevId && hub.clients.has(m.prevId) && !hub.clients.get(m.prevId).local) {
+              // это переподключение того же человека (тот же браузер, оборвалась связь) — убираем старую запись сразу,
+              // не дожидаясь 18-секундного сторожа, иначе на эти секунды у всех виден дублирующийся «призрак»-тайл
+              const old = hub.clients.get(m.prevId);
+              try { old.conn && old.conn.close(); } catch {}
+              hub.clients.delete(m.prevId);
+              hubAll({ type: 'peer-left', id: m.prevId });
+            }
             c = { id: String(hub.next++), name: String(m.name || 'Гость').slice(0, 30).trim() || 'Гость', admin: false, mic: true, cam: false, conn };
             hubJoin(c);
           } else if (c) hubHandle(c, m);
@@ -324,7 +386,7 @@ function startGuest(hostId, name) {
     net.close = () => { try { conn.close(); } catch {} try { peer.destroy(); } catch {} };
     conn.on('open', () => {
       opened = true; clearTimeout(tm); reconnecting = false;
-      conn.send({ type: 'join', name });
+      conn.send({ type: 'join', name, prevId: myId || undefined });   // при переподключении хаб сразу уберёт старую запись (не ждёт сторож)
     });
     conn.on('data', m => onMsg(m));
     conn.on('close', () => { if (myId && !leaving) reconnectGuest(); });
@@ -360,7 +422,7 @@ async function onMsg(m) {
     case 'welcome':
       peers.forEach(p => p.pc.close()); peers.clear();
       info.clear(); pendingSignals.clear();
-      analysers.forEach(a => { try { a.analyser.disconnect(); } catch {} }); analysers.clear();
+      analysers.forEach(a => { try { a.analyser.disconnect(); a.src.disconnect(); } catch {} }); analysers.clear();
       myId = m.id; isAdmin = m.admin; broadcast = m.broadcast;
       info.set(myId, { id: myId, name: myName, admin: isAdmin, mic: micOn, cam: false });
       $('#join').classList.add('hidden'); $('#app').classList.remove('hidden');
@@ -372,11 +434,12 @@ async function onMsg(m) {
       applyBroadcast(); applyMusic(m.music); setRec(m.recording); render();
       pushState();
       keepAwake();
+      window.VH_Profile?.trackJoin();
       break;
     case 'peer-joined': info.set(m.peer.id, m.peer); connect(m.peer, false); render(); break;
     case 'peer-left':
       recSrc.get(m.id)?.disconnect(); recSrc.delete(m.id);
-      analysers.get(m.id)?.analyser.disconnect(); analysers.delete(m.id);
+      { const a = analysers.get(m.id); if (a) { try { a.analyser.disconnect(); a.src.disconnect(); } catch {} } analysers.delete(m.id); }
       peers.get(m.id)?.pc.close(); peers.delete(m.id); info.delete(m.id); render(); break;
     case 'state': Object.assign(info.get(m.id) || {}, { mic: m.mic, cam: m.cam }); render(); break;
     case 'signal': onSignal(m.from, m.data); break;
@@ -530,6 +593,7 @@ async function setCam(on) {
       camTrack = s.getVideoTracks()[0];
       camTrack.onended = () => { camOn = false; camTrack = null; localStream.getVideoTracks().forEach(tr => localStream.removeTrack(tr)); peers.forEach(p => p.vt?.sender.replaceTrack(null)); pushState(); updateButtons(); render(); };
       localStream.getVideoTracks().forEach(tr => localStream.removeTrack(tr)); localStream.addTrack(camTrack);
+      window.VH_Profile?.trackCamEnabled();
     } catch { return alert('Нет доступа к камере.'); }
   } else {
     camTrack?.stop(); camTrack = null;
@@ -566,6 +630,8 @@ $('#leave').onclick = () => leave();
 
 async function leave(msg) {
   if (leaving) return; leaving = true;
+  try { await wakeLock?.release(); } catch {}
+  wakeLock = null;
   let hadRecording = false;
   if (rec) { hadRecording = true; try { await stopRec(); } catch (e) { console.warn(e); } }
   peers.forEach(p => p.pc.close()); micTrack?.stop(); camTrack?.stop();
@@ -593,6 +659,7 @@ function applyVideoQuality() {
 setInterval(applyVideoQuality, 3000);
 
 startTicker(() => { if (myId) send({ type: 'ping' }); }, 5000);
+startTicker(() => { if (myId) window.VH_Profile?.trackMinute(); }, 60000);
 
 // --- звук собеседников + индикатор «говорит»: единый AudioContext, вывод через destination вместо видео-тега ---
 // (на iPhone видео-тег иногда маршрутизирует звук в "трубку" — через AudioContext звук всегда идёт в обычный динамик)
@@ -604,7 +671,7 @@ function attachAnalyser(id, stream) {
     const an = monitorCtx.createAnalyser(); an.fftSize = 512;
     src.connect(an);
     if (id !== myId) src.connect(monitorCtx.destination);
-    analysers.set(id, { analyser: an, buf: new Float32Array(an.fftSize) });
+    analysers.set(id, { analyser: an, buf: new Float32Array(an.fftSize), src, smoothed: 0 });
   } catch {}
 }
 startTicker(() => {
@@ -612,8 +679,9 @@ startTicker(() => {
     a.analyser.getFloatTimeDomainData(a.buf);
     let s = 0; for (const x of a.buf) s += x * x;
     const rms = Math.sqrt(s / a.buf.length);
+    a.smoothed = a.smoothed * 0.6 + rms * 0.4;   // сглаживание — убирает мерцание рамки на коротких щелчках/шуме
     const t = tiles.get(id);
-    if (t) t.el.classList.toggle('speaking', rms > 0.02);
+    if (t) t.el.classList.toggle('speaking', a.smoothed > 0.02);
   });
 }, 300);
 
@@ -700,7 +768,7 @@ $('#mvol').oninput = e => ytReady && yt.setVolume(+e.target.value);
 // Если такой возможности нет (телефон, Safari, старый браузер) — используется старый способ: всё держится в
 // памяти и скачивается одним файлом по окончании записи.
 let rec = null, actx = null, dest = null, cvs = null, drawTimer = null, recChunks = [], recExt = 'webm';
-let fsWritable = null, fsWriteQueue = Promise.resolve();
+let fsWritable = null, fsWriteQueue = Promise.resolve(), fsWriteFailed = false;
 const recSrc = new Map();
 function addRecSrc(key, stream) {
   if (!actx || recSrc.has(key) || !stream.getAudioTracks().length) return;
@@ -800,11 +868,14 @@ async function startRec() {
   // Сниженный битрейт по умолчанию — меньше нагрузка на CPU/память при длинных записях.
   try { rec = new MediaRecorder(out, { mimeType: mime, videoBitsPerSecond: 2000000, audioBitsPerSecond: 160000 }); }
   catch { endCapture(); alert('Браузер не умеет записывать видео. Используйте Chrome.'); return null; }
-  recChunks = [];
+  recChunks = []; fsWriteFailed = false;
   rec.ondataavailable = e => {
     if (!e.data.size) return;
     if (fsWritable) {
-      fsWriteQueue = fsWriteQueue.then(() => fsWritable.write(e.data)).catch(err => console.warn('Ошибка записи на диск:', err));
+      fsWriteQueue = fsWriteQueue.then(() => fsWritable.write(e.data)).catch(err => {
+        console.warn('Ошибка записи на диск:', err);
+        if (!fsWriteFailed) { fsWriteFailed = true; alert('Не удалось записать данные на диск (возможно, кончилось место или файл стал недоступен). Остановите запись и проверьте диск.'); }
+      });
     } else {
       recChunks.push(e.data);
     }
@@ -854,13 +925,16 @@ $('#rec').onclick = async () => {
             types: [{ description: 'Видео WebM', accept: { 'video/webm': ['.webm'] } }]
           });
           fsWritable = await handle.createWritable();
-        } catch (e) { fsWritable = null; }   // пользователь отменил выбор файла — продолжаем в режиме "в памяти"
+        } catch (e) {
+          fsWritable = null;
+          alert('Выбор файла отменён — запись будет собрана в памяти и скачана одним файлом после остановки.');
+        }
       }
     } else if (!isMobile) {
       alert('Этот браузер не поддерживает прямую запись на диск — файл будет собран в памяти и скачан целиком после остановки записи. Для долгой записи закройте лишние вкладки и программы заранее.');
     }
     const ext = await startRec();
-    if (ext) send({ type: 'recording', on: true, ext });
+    if (ext) { send({ type: 'recording', on: true, ext }); window.VH_Profile?.trackRecordingStarted(); }
   } else { await stopRec(); send({ type: 'recording', on: false }); }
 };
 
@@ -929,6 +1003,238 @@ function render() {
   tiles.forEach((t, id) => { if (!ids.has(id)) { t.el.remove(); tiles.delete(id); } });
   const fId = featuredId();
   info.forEach(p => updateTile(p, p.id === fId));
+}
+</script>
+
+<!-- ==================================================================================
+     ПРОФИЛЬ / УРОВНИ / АЧИВКИ — отдельный независимый модуль.
+     Работает через Firebase (бесплатный) и НИКАК не влияет на звонки: если Firebase
+     не настроен (ниже стоят заглушки) или недоступен — этот блок просто молча отключается,
+     а вся остальная часть VoiceHub (звонки, запись, музыка) работает как обычно.
+
+     КАК ПОДКЛЮЧИТЬ (один раз):
+     1. Откройте https://console.firebase.google.com → "Добавить проект" → придумайте любое
+        имя → можно отключить Google Analytics (не нужен) → "Создать проект".
+     2. В левом меню: Build → Authentication → "Начать работу" → вкладка "Sign-in method" →
+        включите провайдер "Email/Password" (обычный, без "passwordless").
+     3. В левом меню: Build → Firestore Database → "Создать базу данных" → режим
+        "Начать в тестовом режиме" (test mode) → выберите любой регион → "Включить".
+        (Тестовый режим открыт 30 дней — для начала ок; при желании позже настроите
+        правила доступа построже.)
+     4. Шестерёнка рядом с "Project Overview" (вверху слева) → "Project settings" →
+        внизу раздела "Your apps" нажмите иконку "</>" (Web) → придумайте название →
+        "Зарегистрировать приложение" → скопируйте объект firebaseConfig, который там
+        покажут, и вставьте его целиком вместо firebaseConfig ниже.
+     5. Сохраните файл — профиль заработает.
+     ================================================================================== -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {
+  getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword,
+  onAuthStateChanged, signOut, setPersistence, browserLocalPersistence
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {
+  getFirestore, doc, getDoc, setDoc
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+// ЗАПОЛНИТЕ своими данными из консоли Firebase (см. инструкцию выше, пункт 4).
+// Пока здесь заглушки — раздел профиля просто не будет работать, без ошибок и без влияния на звонки.
+const firebaseConfig = {
+  apiKey: "AIzaSyBp31CM4ovmkYvm5MVS9rPu0SKSYAJtyvI",
+  authDomain: "voicehub-1e29e.firebaseapp.com",
+  projectId: "voicehub-1e29e",
+  storageBucket: "voicehub-1e29e.firebasestorage.app",
+  messagingSenderId: "318895204376",
+  appId: "1:318895204376:web:f2a7ad0449f31ee592bb6d"
+};
+// Логин по "имени пользователя": Firebase Auth умеет только email+пароль, поэтому имя
+// пользователя незаметно превращается в псевдо-email вида "имя@voicehub.local".
+const EMAIL_DOMAIN = '@voicehub.local';
+
+let fbReady = false, auth, db, currentUser = null, profile = null;
+try {
+  const app = initializeApp(firebaseConfig);
+  auth = getAuth(app);
+  db = getFirestore(app);
+  await setPersistence(auth, browserLocalPersistence);
+  fbReady = true;
+} catch (e) { console.warn('Firebase не настроен — раздел профиля отключён:', e); }
+
+// Классическая RPG-кривая опыта: level 1→0xp, 2→50xp, 3→~141xp, 4→~260xp, 10→~1282xp ...
+function xpForLevel(lvl) { return Math.round(50 * Math.pow(Math.max(0, lvl - 1), 1.5)); }
+function levelForXp(xp) { let lvl = 1; while (xpForLevel(lvl + 1) <= xp) lvl++; return lvl; }
+
+const ACHIEVEMENTS = [
+  { id: 'first_login', name: 'Добро пожаловать', desc: 'Создали профиль', xp: 10, check: s => true },
+  { id: 'sessions_10', name: 'Завсегдатай', desc: 'Посетили 10 конференций', xp: 100, check: s => s.sessionsJoined >= 10 },
+  { id: 'sessions_50', name: 'Старожил', desc: 'Посетили 50 конференций', xp: 300, check: s => s.sessionsJoined >= 50 },
+  { id: 'minutes_600', name: 'Марафонец', desc: '10 часов в звонках суммарно', xp: 150, check: s => s.totalMinutes >= 600 },
+  { id: 'cam_20', name: 'Видеозвезда', desc: 'Включили камеру 20 раз', xp: 50, check: s => s.camEnabledCount >= 20 },
+  { id: 'rec_1', name: 'Режиссёр', desc: 'Запустили запись комнаты', xp: 30, check: s => s.recordingsStarted >= 1 },
+  { id: 'streak_7', name: 'Неделя подряд', desc: 'Заходили 7 дней подряд', xp: 100, check: s => s.streak >= 7 }
+];
+
+function emptyProfile(username) {
+  return { username, xp: 0, lastDailyAt: '', streak: 0,
+    stats: { sessionsJoined: 0, totalMinutes: 0, camEnabledCount: 0, recordingsStarted: 0 },
+    achievements: {} };
+}
+async function loadProfile(uid) {
+  const snap = await getDoc(doc(db, 'profiles', uid));
+  return snap.exists() ? snap.data() : null;
+}
+async function saveProfile() {
+  if (!fbReady || !currentUser || !profile) return;
+  try { await setDoc(doc(db, 'profiles', currentUser.uid), profile); } catch (e) { console.warn('Не удалось сохранить профиль:', e); }
+}
+function todayStr(d = new Date()) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+
+function showToast(text) {
+  const el = document.createElement('div');
+  el.className = 'vh-toast';
+  el.textContent = text;
+  document.body.append(el);
+  setTimeout(() => el.remove(), 4000);
+}
+function checkAchievements() {
+  if (!profile) return;
+  for (const a of ACHIEVEMENTS) {
+    if (!profile.achievements[a.id] && a.check(profile.stats)) {
+      profile.achievements[a.id] = Date.now();
+      profile.xp += a.xp;
+      showToast(`🏆 Ачивка: ${a.name} (+${a.xp} XP)`);
+    }
+  }
+}
+async function awardXp(amount) {
+  if (!profile) return;
+  const before = levelForXp(profile.xp);
+  profile.xp += amount;
+  checkAchievements();
+  const after = levelForXp(profile.xp);
+  renderProfilePanel();
+  await saveProfile();
+  if (after > before) showToast(`🎉 Новый уровень: ${after}!`);
+}
+async function claimDailyBonus() {
+  if (!profile) return;
+  const t = todayStr();
+  if (profile.lastDailyAt === t) return;          // бонус за день уже забран
+  const yStr = todayStr(new Date(Date.now() - 86400000));
+  profile.streak = profile.lastDailyAt === yStr ? profile.streak + 1 : 1;   // серия дней подряд
+  profile.lastDailyAt = t;
+  await awardXp(20);
+}
+
+function renderProfilePanel() {
+  const loggedOut = document.getElementById('profileLoggedOut');
+  const loggedIn = document.getElementById('profileLoggedIn');
+  const toggle = document.getElementById('profileToggle');
+  if (!profile) {
+    loggedOut?.classList.remove('hidden'); loggedIn?.classList.add('hidden');
+    if (toggle) toggle.textContent = fbReady ? 'Войти в профиль (необязательно)' : 'Профиль недоступен';
+    return;
+  }
+  loggedOut?.classList.add('hidden'); loggedIn?.classList.remove('hidden');
+  const lvl = levelForXp(profile.xp);
+  const curFloor = xpForLevel(lvl), nextFloor = xpForLevel(lvl + 1);
+  const pct = Math.max(0, Math.min(100, Math.round((profile.xp - curFloor) / Math.max(1, nextFloor - curFloor) * 100)));
+  document.getElementById('pAvatar').textContent = lvl;
+  document.getElementById('pName').textContent = profile.username;
+  document.getElementById('pLevelLabel').textContent = `Уровень ${lvl}`;
+  document.getElementById('pxpfill').style.width = pct + '%';
+  document.getElementById('pxptext').textContent = `${Math.round(profile.xp)} / ${nextFloor} XP до следующего уровня`;
+  const grid = document.getElementById('pAch'); grid.innerHTML = '';
+  ACHIEVEMENTS.forEach(a => {
+    const got = !!profile.achievements[a.id];
+    const d = document.createElement('div');
+    d.className = 'pach' + (got ? ' got' : '');
+    d.innerHTML = `<div class="pach-ic">${got ? '🏆' : '🔒'}</div><div class="pach-name">${a.name}</div><div class="pach-desc">${a.desc}</div>`;
+    grid.append(d);
+  });
+  if (toggle) toggle.textContent = `${profile.username} · Уровень ${lvl}`;
+}
+
+// --- публичный интерфейс для основного скрипта звонков (он обычный, не модуль) ---
+window.VH_Profile = {
+  get level() { return profile ? levelForXp(profile.xp) : 0; },
+  isLoggedIn: () => !!profile,
+  trackJoin: async () => {                         // вызывается при входе в комнату
+    if (!profile) return;
+    profile.stats.sessionsJoined++;
+    await claimDailyBonus();
+    checkAchievements();
+    await saveProfile();
+    renderProfilePanel();
+  },
+  trackMinute: async () => {                        // вызывается раз в минуту, пока человек в звонке
+    if (!profile) return;
+    profile.stats.totalMinutes++;
+    await awardXp(0.2);
+  },
+  trackCamEnabled: async () => {                    // вызывается при включении камеры
+    if (!profile) return;
+    profile.stats.camEnabledCount++;
+    checkAchievements();
+    await saveProfile();
+    renderProfilePanel();
+  },
+  trackRecordingStarted: async () => {              // вызывается при старте записи комнаты
+    if (!profile) return;
+    profile.stats.recordingsStarted++;
+    checkAchievements();
+    await saveProfile();
+    renderProfilePanel();
+  }
+};
+
+function openProfileModal() { document.getElementById('profileModal')?.classList.remove('hidden'); }
+function closeProfileModal() { document.getElementById('profileModal')?.classList.add('hidden'); }
+document.getElementById('profileClose')?.addEventListener('click', closeProfileModal);
+document.getElementById('profileToggle')?.addEventListener('click', openProfileModal);
+document.getElementById('profileBtn')?.addEventListener('click', openProfileModal);
+
+document.getElementById('pLogin')?.addEventListener('click', async () => {
+  const err = document.getElementById('pErr'); err.textContent = '';
+  if (!fbReady) { err.textContent = 'Профиль не настроен (нет данных Firebase в коде).'; return; }
+  const u = document.getElementById('pUser').value.trim().toLowerCase();
+  const p = document.getElementById('pPass').value;
+  if (!u || !p) { err.textContent = 'Введите имя пользователя и пароль.'; return; }
+  try { await signInWithEmailAndPassword(auth, u + EMAIL_DOMAIN, p); closeProfileModal(); }
+  catch (e) { err.textContent = 'Неверное имя пользователя или пароль.'; }
+});
+document.getElementById('pRegister')?.addEventListener('click', async () => {
+  const err = document.getElementById('pErr'); err.textContent = '';
+  if (!fbReady) { err.textContent = 'Профиль не настроен (нет данных Firebase в коде).'; return; }
+  const u = document.getElementById('pUser').value.trim().toLowerCase();
+  const p = document.getElementById('pPass').value;
+  if (!/^[a-z0-9_]{3,20}$/.test(u)) { err.textContent = 'Имя: 3-20 символов, латиница/цифры/_'; return; }
+  if (p.length < 6) { err.textContent = 'Пароль минимум 6 символов.'; return; }
+  try {
+    await createUserWithEmailAndPassword(auth, u + EMAIL_DOMAIN, p);
+    profile = emptyProfile(u);
+    checkAchievements();
+    await saveProfile();
+    closeProfileModal();
+  } catch (e) {
+    err.textContent = e.code === 'auth/email-already-in-use' ? 'Это имя уже занято.' : 'Не удалось создать аккаунт.';
+  }
+});
+document.getElementById('pLogout')?.addEventListener('click', async () => { if (fbReady) await signOut(auth); closeProfileModal(); });
+
+if (fbReady) {
+  onAuthStateChanged(auth, async user => {
+    currentUser = user;
+    if (user) {
+      profile = await loadProfile(user.uid);
+      if (!profile) { profile = emptyProfile(user.email.split('@')[0]); checkAchievements(); await saveProfile(); }
+    } else {
+      profile = null;
+    }
+    renderProfilePanel();
+  });
+} else {
+  renderProfilePanel();
 }
 </script>
 </body>
