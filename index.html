@@ -16,6 +16,8 @@ button,input{font:inherit;color:inherit}
 #join form{width:min(380px,100%);display:grid;gap:12px}
 #join h1{margin:0 0 4px;font-size:28px;letter-spacing:-.02em}
 #join p{margin:0 0 8px;color:var(--dim)}
+#authGate{width:min(380px,100%);display:grid;gap:12px}
+#authChecking{color:var(--dim);font-size:14px;padding:30px 0;text-align:center}
 input{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:11px 12px;width:100%}
 input:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .primary{background:var(--accent);border:0;border-radius:8px;padding:12px;font-weight:600;cursor:pointer;color:#fff}
@@ -35,7 +37,8 @@ header b{font-size:16px}
 #spotlight .tile{width:100%;height:100%;aspect-ratio:auto}
 #strip{flex:none;display:flex;gap:8px;padding:0 10px 10px;overflow-x:auto;overflow-y:hidden}
 #strip .tile{flex:none;width:96px;aspect-ratio:3/4;height:auto}
-#strip .tile .label{font-size:11px;padding:2px 6px}
+#strip .tile .label{font-size:11px;padding:2px 6px;gap:3px;max-width:calc(100% - 16px);overflow:hidden}
+#strip .tile .lvltag{font-size:9px;padding:0 3px}
 #strip .tile .av{font-size:18px}
 .tile{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden;display:grid;place-items:center}
 .tile.speaking{border-color:var(--ok);box-shadow:0 0 0 1px var(--ok)}
@@ -46,8 +49,8 @@ header b{font-size:16px}
 .label{position:absolute;left:8px;bottom:8px;display:flex;gap:6px;align-items:center;background:#000a;border-radius:6px;padding:3px 8px;font-size:13px}
 .tag{background:var(--accent);border-radius:4px;padding:0 5px;font-size:11px}
 .muted-ic{color:var(--bad)}
-.adm{position:absolute;right:6px;top:6px;display:flex;gap:4px}
-.adm button{background:#000a;border:0;border-radius:6px;padding:4px 8px;font-size:12px;cursor:pointer}
+.adm{position:absolute;right:6px;top:6px;left:6px;display:flex;gap:4px;justify-content:flex-end;max-width:calc(100% - 12px)}
+.adm button{background:#000a;border:0;border-radius:6px;padding:4px 7px;font-size:13px;line-height:1;cursor:pointer;flex:none}
 .adm button:hover{background:var(--bad)}
 .soundbtn{position:absolute;left:8px;bottom:40px;z-index:2;background:var(--accent);color:#fff;border:0;border-radius:6px;padding:4px 10px;cursor:pointer;font-size:13px}
 #recmeter{color:var(--dim);font:12px ui-monospace,Menlo,monospace}
@@ -63,9 +66,32 @@ header b{font-size:16px}
 #madmin button{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 12px;cursor:pointer}
 .mctl label{display:flex;gap:10px;align-items:center;color:var(--dim)}
 .mctl input[type=range]{width:160px;padding:0}
-#devpanel{position:fixed;left:50%;bottom:72px;transform:translateX(-50%);z-index:5;width:min(92vw,360px);max-height:60vh;overflow:auto;display:grid;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;box-shadow:0 8px 30px #0008}
+#devpanel,.sidepanel{position:fixed;left:50%;bottom:72px;transform:translateX(-50%);z-index:5;width:min(92vw,360px);max-height:60vh;overflow:auto;display:grid;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;box-shadow:0 8px 30px #0008}
 #devpanel label{display:grid;gap:4px;color:var(--dim);font-size:13px}
 #devpanel select{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px;color:var(--text);width:100%}
+.sidepanel h3{margin:0;font-size:14px}
+#morePanel button{width:100%}
+.lb-row{display:flex;align-items:center;gap:10px;padding:6px 2px;border-bottom:1px solid var(--line);font-size:14px}
+.lb-row:last-child{border-bottom:0}
+.lb-rank{width:20px;text-align:center;color:var(--dim);font-weight:700;flex:none}
+.lb-name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lb-lvl{color:#d9a441;font-weight:700;font-size:13px;flex:none}
+.chat-msgs{display:flex;flex-direction:column;gap:6px;max-height:40vh;overflow-y:auto}
+.chat-msg{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:13px}
+.chat-msg.mine{border-color:var(--accent)}
+.chat-msg b{color:var(--accent);margin-right:6px}
+.chat-msg .t{color:var(--dim);font-size:10px;float:right}
+.chat-row{display:flex;gap:6px}
+.chat-row input{flex:1}
+.chatbadge{position:relative}
+.chatbadge .dot{position:absolute;top:2px;right:2px;width:9px;height:9px;border-radius:50%;background:var(--bad);border:2px solid var(--panel)}
+.react-picker{position:fixed;left:50%;bottom:72px;transform:translateX(-50%);z-index:6;display:flex;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:8px 12px;box-shadow:0 8px 30px #0008}
+.react-picker button{background:none;border:0;font-size:24px;cursor:pointer;line-height:1;padding:2px;transition:transform .15s}
+.react-picker button:hover{transform:scale(1.25)}
+#reactOverlay{position:fixed;inset:0;pointer-events:none;z-index:45;overflow:hidden}
+.react-fly{position:absolute;bottom:80px;font-size:34px;animation:reactUp 2.2s ease-out forwards}
+@keyframes reactUp{0%{transform:translateY(0) scale(.5);opacity:0}15%{opacity:1;transform:translateY(-20px) scale(1.15)}100%{transform:translateY(-340px) scale(1);opacity:0}}
+@media (max-width:600px){ #devpanel,.sidepanel{bottom:64px} .react-picker{bottom:64px} }
 /* панель управления */
 footer{display:flex;justify-content:center;gap:10px;padding:12px;border-top:1px solid var(--line);flex-wrap:wrap}
 footer button{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:10px 18px;cursor:pointer}
@@ -102,26 +128,69 @@ footer button:disabled{opacity:.4;cursor:not-allowed}
 .pach-ic{font-size:20px}
 .pach-name{font-size:12px;font-weight:600;margin-top:4px}
 .pach-desc{font-size:11px;color:var(--dim)}
+.ptheme-grid{display:flex;flex-wrap:wrap;gap:10px}
+.ptheme-sw{width:36px;height:36px;border-radius:50%;border:2px solid var(--line);cursor:pointer;position:relative;display:grid;place-items:center;font-size:14px;color:#fff;opacity:.35}
+.ptheme-sw.unlocked{opacity:1}
+.ptheme-sw.active{border-color:var(--text);box-shadow:0 0 0 2px var(--panel),0 0 0 4px var(--text)}
+.ptheme-sw:disabled{cursor:not-allowed}
 .vh-toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--accent);color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;font-weight:600;z-index:60;box-shadow:0 8px 24px #0006;animation:vhtoastin .3s ease}
+.lvltag{background:#d9a441;color:#1b140a;border-radius:4px;padding:0 5px;font-size:11px;font-weight:700}
+#myLevelTag{margin-left:4px}
+.handbadge{position:absolute;left:6px;top:6px;background:var(--accent);color:#fff;border-radius:50%;width:24px;height:24px;display:grid;place-items:center;font-size:13px;animation:handPulse 1s ease-in-out infinite;box-shadow:0 2px 6px #0008}
+@keyframes handPulse{0%,100%{opacity:1}50%{opacity:.5}}
+.label .nm{max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-block;vertical-align:bottom}
+#strip .tile .label .nm{max-width:40px}
 @keyframes vhtoastin{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}
+/* RPG-плашка итогов конференции (показывается при выходе из звонка) */
+.rpg-card{background:linear-gradient(160deg,#1b1b2e,#0d0d16);border:2px solid #f5c542;border-radius:16px;padding:28px 22px;width:min(380px,100%);text-align:center;box-shadow:0 0 50px #f5c54233,inset 0 0 30px #00000066;animation:rpgIn .35s cubic-bezier(.22,1,.36,1)}
+@keyframes rpgIn{from{opacity:0;transform:scale(.85) translateY(10px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.rpg-title{font-size:13px;letter-spacing:1.5px;text-transform:uppercase;color:#9aa0b4;margin-bottom:2px}
+.rpg-subtitle{font-size:20px;font-weight:800;color:#f5c542;margin-bottom:14px;text-shadow:0 0 16px #f5c54255}
+.rpg-xpgain{font-size:30px;font-weight:900;color:#4ade80;margin:4px 0 16px;animation:rpgPop .5s ease .1s both;text-shadow:0 0 20px #4ade8055}
+@keyframes rpgPop{0%{transform:scale(.4);opacity:0}60%{transform:scale(1.2)}100%{transform:scale(1);opacity:1}}
+.rpg-lvlrow{display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px;color:#c8ccdc;margin-bottom:8px;font-weight:600}
+.rpg-barwrap{background:#23233a;border-radius:999px;height:14px;overflow:hidden;border:1px solid #3a3a5c;box-shadow:inset 0 2px 4px #0006}
+.rpg-barfill{height:100%;background:linear-gradient(90deg,#f5c542,#ff8a3d);width:0%;transition:width 1.1s cubic-bezier(.22,1,.36,1);border-radius:999px;box-shadow:0 0 12px #f5c54288}
+.rpg-xptext{font-size:12px;color:#9aa0b4;margin-top:6px}
+.rpg-levelup{background:linear-gradient(90deg,#ffd54f,#ff8a3d);color:#1a1200;font-weight:800;font-size:15px;padding:10px 14px;border-radius:10px;margin:14px 0 4px;animation:rpgPop .6s ease .4s both;box-shadow:0 0 24px #ffb84f66}
+.rpg-ach{display:flex;align-items:center;gap:10px;background:#1f1f33;border:1px solid #3a3a5c;border-radius:10px;padding:8px 10px;margin-top:8px;text-align:left;font-size:13px;animation:rpgPop .5s ease .2s both}
+.rpg-ach .ic{font-size:20px;flex:none}
+.rpg-ach b{color:#f5c542;display:block;font-size:13px}
+.rpg-ach span.d{color:#9aa0b4;font-size:11px}
+.rpg-continue{margin-top:20px;width:100%;padding:13px;border-radius:10px;border:none;background:#f5c542;color:#1a1200;font-weight:800;font-size:15px;cursor:pointer;box-shadow:0 6px 18px #f5c54255}
+.rpg-continue:active{transform:translateY(1px)}
+.invite-qr{width:220px;height:220px;display:block;margin:4px auto;border-radius:8px;background:#fff;padding:8px}
+.invite-link{word-break:break-all;text-align:center}
 </style>
 </head>
 <body>
 <section id="join">
-  <form id="f">
+  <div id="authChecking">Проверяем вход…</div>
+  <div id="authGate" class="hidden">
+    <div><h1>VoiceHub</h1><p>Чтобы пользоваться VoiceHub, войдите в аккаунт или создайте новый.</p></div>
+    <input id="gUser" placeholder="Имя пользователя (лат. буквы, цифры, _)" maxlength="20">
+    <input id="gPass" type="password" placeholder="Пароль (мин. 6 символов)">
+    <p id="gErr" class="err-text"></p>
+    <div class="profile-btns">
+      <button id="gLogin" class="primary" type="button">Войти</button>
+      <button id="gRegister" type="button">Создать аккаунт</button>
+    </div>
+  </div>
+  <form id="f" class="hidden">
     <div><h1>VoiceHub</h1><p>Голосовые комнаты до 20 человек.</p></div>
     <input id="name" placeholder="Ваше имя" required maxlength="30">
     <input id="room" placeholder="Название комнаты" value="main" required maxlength="40">
-    <label class="chk"><input id="admin" type="checkbox"> Я администратор — создать комнату</label>
-    <p class="hint">Админ заходит первым и создаёт комнату. Участники заходят по тому же названию, пока админ в сети.</p>
+    <p id="roomLabel" class="hint hidden"></p>
+    <label id="adminRow" class="chk"><input id="admin" type="checkbox"> Я администратор — создать комнату</label>
+    <p id="adminHint" class="hint">Админ заходит первым и создаёт комнату. Участники заходят по тому же названию, пока админ в сети.</p>
     <p id="err"></p>
     <button class="primary">Войти в комнату</button>
   </form>
-  <div class="profile-strip"><button id="profileToggle" type="button" class="linklike">Войти в профиль (необязательно)</button></div>
+  <div class="profile-strip hidden"><button id="profileToggle" type="button" class="linklike">Профиль</button></div>
 </section>
 
 <section id="app" class="hidden">
-  <header><b id="rn"></b><span id="count"></span><span id="banner" class="hidden">Говорит администратор</span><span id="recbanner" class="hidden">● Идёт запись</span><span id="recmeter" class="hidden"></span></header>
+  <header><b id="rn"></b><span id="count"></span><span id="myLevelTag" class="hidden lvltag"></span><span id="banner" class="hidden">Говорит администратор</span><span id="recbanner" class="hidden">● Идёт запись</span><span id="recmeter" class="hidden"></span></header>
   <div id="musicbar" class="hidden">
     <div id="ytbox"><div id="yt"></div></div>
     <div class="mctl">
@@ -141,16 +210,39 @@ footer button:disabled{opacity:.4;cursor:not-allowed}
   <div id="devpanel" class="hidden">
     <label>Микрофон<select id="micsel"></select></label>
     <label>Камера<select id="camsel"></select></label>
+    <label class="chk"><input id="bgblur" type="checkbox"> Размытие фона (экспериментально, грузит процессор)</label>
+  </div>
+  <div id="leaderboardPanel" class="hidden sidepanel">
+    <h3>🏆 Рейтинг комнаты</h3>
+    <div id="lbList"></div>
+  </div>
+  <div id="chatPanel" class="hidden sidepanel">
+    <h3>Чат</h3>
+    <div id="chatMsgs" class="chat-msgs"></div>
+    <div class="chat-row"><input id="chatInput" placeholder="Сообщение…" maxlength="500"><button id="chatSend">➤</button></div>
+  </div>
+  <div id="reactPicker" class="hidden react-picker">
+    <button data-emoji="👍" type="button">👍</button><button data-emoji="❤️" type="button">❤️</button><button data-emoji="😂" type="button">😂</button><button data-emoji="🔥" type="button">🔥</button><button data-emoji="👏" type="button">👏</button>
+  </div>
+  <div id="reactOverlay"></div>
+  <div id="morePanel" class="hidden sidepanel">
+    <h3>Ещё</h3>
+    <button id="bc" class="hidden">Эфир администратора</button>
+    <button id="muteall" class="hidden">Выключить всем микрофон</button>
+    <button id="rec" class="hidden">Запись</button>
+    <button id="invite">Пригласить</button>
+    <button id="leaderboardBtn">Рейтинг</button>
+    <button id="chatBtn" class="chatbadge">Чат<span id="chatDot" class="dot hidden"></span></button>
+    <button id="dev">Устройства</button>
+    <button id="profileBtn">Профиль</button>
   </div>
   <footer>
     <button id="mic">Микрофон</button>
     <button id="cam">Камера</button>
     <button id="flip" class="hidden">Сменить камеру</button>
-    <button id="bc" class="hidden">Эфир администратора</button>
-    <button id="muteall" class="hidden">Выключить всем микрофон</button>
-    <button id="dev">Устройства</button>
-    <button id="profileBtn">Профиль</button>
-    <button id="rec" class="hidden">Запись</button>
+    <button id="react">😀</button>
+    <button id="hand">✋ Рука</button>
+    <button id="moreBtn" class="chatbadge">⋯ Ещё<span id="moreDot" class="dot hidden"></span></button>
     <button id="leave">Выйти</button>
   </footer>
 </section>
@@ -172,14 +264,40 @@ footer button:disabled{opacity:.4;cursor:not-allowed}
     <div id="profileLoggedIn" class="hidden">
       <div class="plevel">
         <div id="pAvatar" class="pavatar">1</div>
-        <div><div id="pName" class="pname"></div><div id="pLevelLabel">Уровень 1</div></div>
+        <div><div id="pName" class="pname"></div><div id="pLevelLabel">Уровень 1</div><div id="pStreak" class="hint"></div></div>
       </div>
       <div class="pxpbar"><div id="pxpfill" class="pxpfill"></div></div>
       <div id="pxptext" class="hint"></div>
+      <h3>Цвет профиля</h3>
+      <div id="pThemes" class="ptheme-grid"></div>
       <h3>Достижения</h3>
       <div id="pAch" class="pach-grid"></div>
       <button id="pLogout">Выйти из аккаунта</button>
     </div>
+  </div>
+</div>
+
+<div id="inviteModal" class="hidden modal-overlay">
+  <div class="modal">
+    <button id="inviteClose" class="modal-close">✕</button>
+    <h2>Пригласить в комнату</h2>
+    <img id="inviteQr" alt="QR-код приглашения" class="invite-qr">
+    <p id="inviteLinkText" class="hint invite-link"></p>
+    <button id="inviteCopyBtn" class="primary">Скопировать ссылку</button>
+  </div>
+</div>
+
+<div id="sessionSummary" class="hidden modal-overlay">
+  <div class="rpg-card">
+    <div class="rpg-title">Конференция завершена</div>
+    <div id="rsSubtitle" class="rpg-subtitle">Конференция #1</div>
+    <div id="rsXpGain" class="rpg-xpgain">+15 XP</div>
+    <div class="rpg-lvlrow"><span id="rsLevelLabel">Уровень 1</span></div>
+    <div class="rpg-barwrap"><div id="rsBarfill" class="rpg-barfill"></div></div>
+    <div id="rsXpText" class="rpg-xptext"></div>
+    <div id="rsLevelUp" class="rpg-levelup hidden"></div>
+    <div id="rsAchList"></div>
+    <button id="rsContinue" class="rpg-continue">Продолжить</button>
   </div>
 </div>
 
@@ -254,6 +372,7 @@ $('#f').onsubmit = async e => {
   const name = $('#name').value.trim(), room = $('#room').value.trim();
   if (!name) return setErr('Введите имя.');
   myName = name;
+  try { localStorage.setItem('vh_last_name', name); if (room) localStorage.setItem('vh_last_room', room); } catch {}
   // AudioContext создаём сразу по клику (пользовательский жест) — иначе iOS может позже заблокировать звук.
   try {
     monitorCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -270,7 +389,7 @@ $('#f').onsubmit = async e => {
 };
 
 // Хаб: то же, что делал сервер (участники, пересылка сигналов, команды админа), только внутри браузера админа.
-const pub = c => ({ id: c.id, name: c.name, admin: c.admin, mic: c.mic, cam: c.cam });
+const pub = c => ({ id: c.id, name: c.name, admin: c.admin, mic: c.mic, cam: c.cam, level: c.level || 0, color: c.color || '', hand: !!c.hand });
 const hubSend = (c, m) => c.local ? queueMicrotask(() => onMsg(m)) : (c.conn.open && c.conn.send(m));
 const hubAll = m => hub.clients.forEach(c => hubSend(c, m));
 const musicNow = () => hub.music && { videoId: hub.music.videoId, playing: hub.music.playing,
@@ -290,8 +409,20 @@ function hubHandle(c, m) {
   c.lastSeen = Date.now();                              // любое сообщение (включая ping) продлевает «жизнь» клиента
   if (m.type === 'signal') { const t = hub.clients.get(m.to); t && hubSend(t, { type: 'signal', from: c.id, data: m.data }); }
   else if (m.type === 'state') {
-    c.mic = !!m.mic; c.cam = !!m.cam;
-    hub.clients.forEach(o => o !== c && hubSend(o, { type: 'state', id: c.id, mic: c.mic, cam: c.cam }));
+    c.mic = !!m.mic; c.cam = !!m.cam; c.level = Math.max(0, Math.min(999, +m.level || c.level || 0));
+    c.color = m.color ? String(m.color).slice(0, 20) : (c.color || '');
+    c.hand = !!m.hand;
+    hub.clients.forEach(o => o !== c && hubSend(o, { type: 'state', id: c.id, mic: c.mic, cam: c.cam, level: c.level, color: c.color, hand: c.hand }));
+  } else if (m.type === 'chat') {
+    const now = Date.now();
+    if (now - (c.lastChatAt || 0) < 700) return;          // защита от спама: не чаще ~1.4 сообщения/сек с одного клиента
+    const text = String(m.text || '').slice(0, 500).trim();
+    if (text) { c.lastChatAt = now; hubAll({ type: 'chat', id: c.id, name: c.name, text, ts: now }); }
+  } else if (m.type === 'react') {
+    const now = Date.now();
+    if (now - (c.lastReactAt || 0) < 400) return;         // защита от спама реакциями
+    const emoji = String(m.emoji || '').slice(0, 8);
+    if (emoji) { c.lastReactAt = now; hubAll({ type: 'react', id: c.id, name: c.name, emoji }); }
   } else if (c.admin) {
     if (m.type === 'broadcast') { hub.broadcast = !!m.on; hubAll({ type: 'broadcast', on: hub.broadcast }); }
     else if (m.type === 'music') {
@@ -334,7 +465,7 @@ function startHost(hostId, name) {
     peer.on('open', () => {
       if (started) return; started = true;
       keepAwake();
-      const me = { id: String(hub.next++), name, admin: true, mic: micOn, cam: false, local: true };
+      const me = { id: String(hub.next++), name, admin: true, mic: micOn, cam: false, local: true, level: window.VH_Profile?.level || 0, color: window.VH_Profile?.colorHex || '' };
       net.send = m => hubHandle(me, m);
       net.close = () => { try { peer.destroy(); } catch {} };
       peer.on('connection', conn => {
@@ -350,7 +481,7 @@ function startHost(hostId, name) {
               hub.clients.delete(m.prevId);
               hubAll({ type: 'peer-left', id: m.prevId });
             }
-            c = { id: String(hub.next++), name: String(m.name || 'Гость').slice(0, 30).trim() || 'Гость', admin: false, mic: true, cam: false, conn };
+            c = { id: String(hub.next++), name: String(m.name || 'Гость').slice(0, 30).trim() || 'Гость', admin: false, mic: true, cam: false, conn, level: Math.max(0, Math.min(999, +m.level || 0)), color: m.color ? String(m.color).slice(0, 20) : '' };
             hubJoin(c);
           } else if (c) hubHandle(c, m);
         });
@@ -386,7 +517,7 @@ function startGuest(hostId, name) {
     net.close = () => { try { conn.close(); } catch {} try { peer.destroy(); } catch {} };
     conn.on('open', () => {
       opened = true; clearTimeout(tm); reconnecting = false;
-      conn.send({ type: 'join', name, prevId: myId || undefined });   // при переподключении хаб сразу уберёт старую запись (не ждёт сторож)
+      conn.send({ type: 'join', name, prevId: myId || undefined, level: window.VH_Profile?.level || 0, color: window.VH_Profile?.colorHex || '' });   // при переподключении хаб сразу уберёт старую запись (не ждёт сторож)
     });
     conn.on('data', m => onMsg(m));
     conn.on('close', () => { if (myId && !leaving) reconnectGuest(); });
@@ -424,7 +555,7 @@ async function onMsg(m) {
       info.clear(); pendingSignals.clear();
       analysers.forEach(a => { try { a.analyser.disconnect(); a.src.disconnect(); } catch {} }); analysers.clear();
       myId = m.id; isAdmin = m.admin; broadcast = m.broadcast;
-      info.set(myId, { id: myId, name: myName, admin: isAdmin, mic: micOn, cam: false });
+      info.set(myId, { id: myId, name: myName, admin: isAdmin, mic: micOn, cam: false, level: window.VH_Profile?.level || 0, color: window.VH_Profile?.colorHex || '', hand: false });
       $('#join').classList.add('hidden'); $('#app').classList.remove('hidden');
       $('#rn').textContent = $('#room').value;
       $('#bc').classList.toggle('hidden', !isAdmin); $('#muteall').classList.toggle('hidden', !isAdmin);
@@ -434,14 +565,20 @@ async function onMsg(m) {
       applyBroadcast(); applyMusic(m.music); setRec(m.recording); render();
       pushState();
       keepAwake();
-      window.VH_Profile?.trackJoin();
+      window.VH_Profile?.trackJoin(isAdmin);
       break;
     case 'peer-joined': info.set(m.peer.id, m.peer); connect(m.peer, false); render(); break;
     case 'peer-left':
       recSrc.get(m.id)?.disconnect(); recSrc.delete(m.id);
       { const a = analysers.get(m.id); if (a) { try { a.analyser.disconnect(); a.src.disconnect(); } catch {} } analysers.delete(m.id); }
       peers.get(m.id)?.pc.close(); peers.delete(m.id); info.delete(m.id); render(); break;
-    case 'state': Object.assign(info.get(m.id) || {}, { mic: m.mic, cam: m.cam }); render(); break;
+    case 'state': {
+      const prev = info.get(m.id);
+      if (prev && !prev.hand && m.hand) toast(`✋ ${prev.name} поднял(а) руку`);
+      Object.assign(prev || {}, { mic: m.mic, cam: m.cam, level: m.level, color: m.color, hand: m.hand });
+      render();
+      break;
+    }
     case 'signal': onSignal(m.from, m.data); break;
     case 'music': applyMusic(m.music); break;
     case 'music-sync': syncMusic(m); break;
@@ -449,6 +586,8 @@ async function onMsg(m) {
     case 'broadcast': broadcast = m.on; applyBroadcast(); break;
     case 'force-mute': setMic(false); break;
     case 'kicked': leave('Администратор исключил вас из комнаты.'); break;
+    case 'chat': addChatMessage(m); break;
+    case 'react': spawnReaction(m.emoji, m.id !== myId); break;
   }
 }
 
@@ -520,6 +659,92 @@ async function handleSignal(p, from, d) {
   } else if (d.ice) { try { await p.pc.addIceCandidate(d.ice); } catch {} }
 }
 
+// --- размытие фона камеры (эксперимент: сегментация через MediaPipe, грузит процессор на слабых телефонах) ---
+// Полностью изолировано: любая ошибка (нет интернета для модели, браузер не поддерживает) тихо откатывается
+// на обычную камеру без размытия — звонок никогда не ломается из-за этой функции.
+let bgBlurOn = false;
+let bgBlurPipe = null;      // { video, raf, stop() } — текущий цикл отрисовки, если размытие включено
+let rawCamTrack = null;     // «сырой» трек с камеры, из которого строится картинка с размытием
+let segModelPromise = null;
+
+function stopBgBlurPipe() {
+  if (!bgBlurPipe) return;
+  try { bgBlurPipe.stop(); } catch {}
+  try { cancelAnimationFrame(bgBlurPipe.raf); } catch {}
+  try { bgBlurPipe.seg?.close?.(); } catch {}
+  try { bgBlurPipe.video.pause(); bgBlurPipe.video.srcObject = null; } catch {}
+  bgBlurPipe = null;
+}
+function loadSegModel() {
+  if (window.SelfieSegmentation) return Promise.resolve();
+  if (!segModelPromise) {
+    segModelPromise = new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = 'https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation@0.1.1675465747/selfie_segmentation.js';
+      s.onload = resolve; s.onerror = () => reject(new Error('Не удалось загрузить модель размытия.'));
+      document.head.appendChild(s);
+    });
+  }
+  return segModelPromise;
+}
+// Принимает «сырой» трек с камеры, отдаёт тот трек, который реально уходит в эфир: сам сырой трек,
+// либо — если включено размытие — трек с canvas, куда рисуется кадр с размытым фоном за человеком.
+async function buildOutgoingCamTrack(raw) {
+  stopBgBlurPipe();
+  if (rawCamTrack && rawCamTrack !== raw) { try { rawCamTrack.stop(); } catch {} }
+  rawCamTrack = raw;
+  if (!bgBlurOn || !raw) return raw;
+  try {
+    await loadSegModel();
+    const video = document.createElement('video');
+    video.autoplay = true; video.playsInline = true; video.muted = true;
+    video.srcObject = new MediaStream([raw]);
+    await video.play().catch(() => {});
+    const s = raw.getSettings();
+    const w = Math.min(s.width || 640, 640), h = Math.min(s.height || 480, 480);
+    const canvas = document.createElement('canvas'); canvas.width = w; canvas.height = h;
+    const ctx = canvas.getContext('2d');
+    const seg = new SelfieSegmentation({ locateFile: f => `https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation@0.1.1675465747/${f}` });
+    seg.setOptions({ modelSelection: 1 });    // «landscape»-модель: легче, подходит для обычной веб-камеры
+    seg.onResults(res => {
+      ctx.save();
+      ctx.clearRect(0, 0, w, h);
+      ctx.drawImage(res.segmentationMask, 0, 0, w, h);
+      ctx.globalCompositeOperation = 'source-out';
+      ctx.filter = 'blur(10px)';
+      ctx.drawImage(res.image, 0, 0, w, h);
+      ctx.globalCompositeOperation = 'destination-atop';
+      ctx.filter = 'none';
+      ctx.drawImage(res.image, 0, 0, w, h);
+      ctx.restore();
+    });
+    let alive = true;
+    async function loop() {
+      if (!alive || !bgBlurOn) return;
+      try { await seg.send({ image: video }); } catch {}
+      if (bgBlurPipe) bgBlurPipe.raf = requestAnimationFrame(loop);
+    }
+    bgBlurPipe = { video, seg, raf: 0, stop: () => { alive = false; } };
+    loop();
+    return canvas.captureStream(20).getVideoTracks()[0];
+  } catch (e) {
+    console.warn('Размытие фона недоступно, используем обычную камеру:', e);
+    bgBlurOn = false;
+    $('#bgblur') && ($('#bgblur').checked = false);
+    toast('Размытие фона недоступно в этом браузере.');
+    return raw;
+  }
+}
+$('#bgblur').onchange = async e => {
+  bgBlurOn = e.target.checked;
+  if (!camOn || !rawCamTrack) return;                 // применится само при следующем включении камеры
+  const old = camTrack;
+  camTrack = await buildOutgoingCamTrack(rawCamTrack);
+  localStream.getVideoTracks().forEach(tr => localStream.removeTrack(tr)); localStream.addTrack(camTrack);
+  peers.forEach(p => p.vt?.sender.replaceTrack(camTrack));
+  old?.stop(); render();
+};
+
 // --- выбор устройств ---
 let micId = null, camId = null;
 const camConstraints = () => ({ width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30 }, ...(camId ? { deviceId: { exact: camId } } : { facingMode: currentFacing }) });
@@ -536,8 +761,104 @@ async function fillDevices() {
   fill($('#micsel'), 'audioinput', micTrack?.getSettings().deviceId || micId, 'Микрофон');
   fill($('#camsel'), 'videoinput', camTrack?.getSettings().deviceId || camId, 'Камера');
 }
-$('#dev').onclick = () => { const p = $('#devpanel'); p.classList.toggle('hidden'); if (!p.classList.contains('hidden')) fillDevices(); };
+// --- панели (устройства/рейтинг/чат/ещё/реакции) показываются по одной, чтобы не перекрывать друг друга ---
+const ALL_PANELS = ['devpanel', 'leaderboardPanel', 'chatPanel', 'morePanel', 'reactPicker'];
+function togglePanel(id) {
+  const target = $('#' + id);
+  const willOpen = target.classList.contains('hidden');
+  ALL_PANELS.forEach(pid => $('#' + pid).classList.add('hidden'));
+  if (willOpen) target.classList.remove('hidden');
+  return willOpen;
+}
+$('#dev').onclick = () => { if (togglePanel('devpanel')) fillDevices(); };
 navigator.mediaDevices?.addEventListener('devicechange', () => !$('#devpanel').classList.contains('hidden') && fillDevices());
+$('#moreBtn').onclick = () => { if (togglePanel('morePanel')) $('#moreDot')?.classList.add('hidden'); };
+
+// --- простой тост для не связанных с профилем уведомлений (ссылка скопирована и т.п.) ---
+function toast(text) {
+  const el = document.createElement('div');
+  el.className = 'vh-toast';
+  el.textContent = text;
+  document.body.append(el);
+  setTimeout(() => el.remove(), 2500);
+}
+
+// --- запоминаем последние имя/комнату в этом браузере, чтобы не вводить заново каждый раз ---
+(() => {
+  try {
+    const savedName = localStorage.getItem('vh_last_name');
+    const savedRoom = localStorage.getItem('vh_last_room');
+    if (savedName) { const n = $('#name'); if (n) n.value = savedName; }
+    // комнату из ссылки (?room=) ниже перезапишет при необходимости — та важнее
+    if (savedRoom) { const r = $('#room'); if (r) r.value = savedRoom; }
+  } catch {}
+})();
+// --- ссылка-приглашение: ?room=ИМЯ в URL, чтобы не договариваться о названии вручную ---
+// Если зашли по ссылке — комната уже известна: прячем поле названия и чекбокс админа,
+// чтобы для входа нужно было только ввести имя.
+(() => {
+  const qRoom = new URLSearchParams(location.search).get('room');
+  if (qRoom) {
+    const r = $('#room'); if (r) r.value = qRoom.slice(0, 40);
+    r?.classList.add('hidden');
+    const lbl = $('#roomLabel');
+    if (lbl) { lbl.textContent = `Комната: ${qRoom.slice(0, 40)}`; lbl.classList.remove('hidden'); }
+    $('#adminRow')?.classList.add('hidden');
+    $('#adminHint')?.classList.add('hidden');
+  }
+})();
+$('#invite').onclick = () => {
+  const roomVal = $('#room')?.value?.trim() || '';
+  const url = location.origin + location.pathname + (roomVal ? '?room=' + encodeURIComponent(roomVal) : '');
+  $('#inviteLinkText').textContent = url;
+  $('#inviteQr').src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(url)}`;
+  $('#inviteModal').classList.remove('hidden');
+  $('#inviteCopyBtn').onclick = async () => {
+    try { await navigator.clipboard.writeText(url); toast('Ссылка на комнату скопирована!'); }
+    catch { prompt('Скопируйте ссылку на комнату:', url); }
+  };
+};
+$('#inviteClose').onclick = () => $('#inviteModal').classList.add('hidden');
+
+// --- таблица лидеров ---
+$('#leaderboardBtn').onclick = () => { if (togglePanel('leaderboardPanel')) renderLeaderboard(); };
+
+// --- чат ---
+$('#chatBtn').onclick = () => {
+  if (togglePanel('chatPanel')) { $('#chatDot')?.classList.add('hidden'); $('#moreDot')?.classList.add('hidden'); $('#chatInput')?.focus(); }
+};
+function sendChat() {
+  const input = $('#chatInput'); const text = input.value.trim();
+  if (!text) return;
+  send({ type: 'chat', text });
+  input.value = '';
+}
+$('#chatSend').onclick = sendChat;
+$('#chatInput').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); sendChat(); } });
+
+// --- поднять руку (автоматически опускается через 3 минуты, чтобы не забывали) ---
+let handTimer = null;
+$('#hand').onclick = () => {
+  handRaised = !handRaised;
+  $('#hand').classList.toggle('on', handRaised);
+  clearTimeout(handTimer);
+  if (handRaised) {
+    handTimer = setTimeout(() => {
+      handRaised = false;
+      $('#hand').classList.remove('on');
+      if (myId) pushState();
+    }, 180000);
+  }
+  if (myId) pushState();
+};
+
+// --- реакции эмодзи ---
+$('#react').onclick = () => togglePanel('reactPicker');
+$('#reactPicker').querySelectorAll('button').forEach(b => b.onclick = () => {
+  const emoji = b.dataset.emoji;
+  send({ type: 'react', emoji });        // хаб сам разошлёт реакцию обратно всем, включая отправителя
+  $('#reactPicker').classList.add('hidden');
+});
 $('#micsel').onchange = async e => {
   const id = e.target.value;
   try {
@@ -552,27 +873,36 @@ $('#micsel').onchange = async e => {
     old?.stop(); pushState(); updateButtons();
   } catch { alert('Не удалось включить этот микрофон.'); fillDevices(); }
 };
+// Срабатывает, когда «сырой» трек камеры обрывается сам (отключили устройство, отозвали разрешение) —
+// в т.ч. если было включено размытие, подчищает и его пайплайн.
+function camEndedCleanup() {
+  stopBgBlurPipe(); rawCamTrack = null;
+  camOn = false; camTrack = null;
+  localStream.getVideoTracks().forEach(tr => localStream.removeTrack(tr));
+  peers.forEach(p => p.vt?.sender.replaceTrack(null));
+  pushState(); updateButtons(); render();
+}
 $('#camsel').onchange = async e => {
   camId = e.target.value;
   if (!camOn) return;
   try {
     const s = await navigator.mediaDevices.getUserMedia({ video: camConstraints() });
-    const t = s.getVideoTracks()[0], old = camTrack;
-    t.onended = () => { camOn = false; camTrack = null; localStream.getVideoTracks().forEach(tr => localStream.removeTrack(tr)); peers.forEach(p => p.vt?.sender.replaceTrack(null)); pushState(); updateButtons(); render(); };
-    camTrack = t;
-    localStream.getVideoTracks().forEach(tr => localStream.removeTrack(tr)); localStream.addTrack(t);
-    peers.forEach(p => p.vt?.sender.replaceTrack(t)); old?.stop(); render();
+    const raw = s.getVideoTracks()[0], old = camTrack;
+    raw.onended = camEndedCleanup;
+    camTrack = await buildOutgoingCamTrack(raw);
+    localStream.getVideoTracks().forEach(tr => localStream.removeTrack(tr)); localStream.addTrack(camTrack);
+    peers.forEach(p => p.vt?.sender.replaceTrack(camTrack)); old?.stop(); render();
   } catch { alert('Не удалось включить эту камеру.'); fillDevices(); }
 };
 async function flipCamera() {
   currentFacing = currentFacing === 'user' ? 'environment' : 'user';
   try {
     const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: currentFacing, width: { ideal: 1280 }, height: { ideal: 720 } } });
-    const t = s.getVideoTracks()[0], old = camTrack;
-    t.onended = () => { camOn = false; camTrack = null; localStream.getVideoTracks().forEach(tr => localStream.removeTrack(tr)); peers.forEach(p => p.vt?.sender.replaceTrack(null)); pushState(); updateButtons(); render(); };
-    camTrack = t;
-    localStream.getVideoTracks().forEach(tr => localStream.removeTrack(tr)); localStream.addTrack(t);
-    peers.forEach(p => p.vt?.sender.replaceTrack(t)); old?.stop(); render();
+    const raw = s.getVideoTracks()[0], old = camTrack;
+    raw.onended = camEndedCleanup;
+    camTrack = await buildOutgoingCamTrack(raw);
+    localStream.getVideoTracks().forEach(tr => localStream.removeTrack(tr)); localStream.addTrack(camTrack);
+    peers.forEach(p => p.vt?.sender.replaceTrack(camTrack)); old?.stop(); render();
   } catch { alert('Не удалось переключить камеру.'); }
 }
 $('#flip').onclick = flipCamera;
@@ -590,23 +920,31 @@ async function setCam(on) {
     if (activeCams >= MAX_CAMS) return alert(`Одновременно можно включить камеру не более чем ${MAX_CAMS} участникам — иначе видео начнёт тормозить у всех.`);
     try {
       const s = await navigator.mediaDevices.getUserMedia({ video: camConstraints() });
-      camTrack = s.getVideoTracks()[0];
-      camTrack.onended = () => { camOn = false; camTrack = null; localStream.getVideoTracks().forEach(tr => localStream.removeTrack(tr)); peers.forEach(p => p.vt?.sender.replaceTrack(null)); pushState(); updateButtons(); render(); };
+      const raw = s.getVideoTracks()[0];
+      raw.onended = camEndedCleanup;
+      camTrack = await buildOutgoingCamTrack(raw);
       localStream.getVideoTracks().forEach(tr => localStream.removeTrack(tr)); localStream.addTrack(camTrack);
       window.VH_Profile?.trackCamEnabled();
     } catch { return alert('Нет доступа к камере.'); }
   } else {
+    stopBgBlurPipe();
     camTrack?.stop(); camTrack = null;
+    rawCamTrack?.stop(); rawCamTrack = null;
     localStream.getVideoTracks().forEach(tr => localStream.removeTrack(tr));
   }
   camOn = on;
   peers.forEach(p => p.vt?.sender.replaceTrack(camTrack));
   pushState(); updateButtons();
 }
+let handRaised = false;
 function pushState() {
-  Object.assign(info.get(myId), { mic: micOn, cam: camOn });
-  send({ type: 'state', mic: micOn, cam: camOn }); render();
+  const level = window.VH_Profile?.level || 0;
+  const color = window.VH_Profile?.colorHex || '';
+  Object.assign(info.get(myId), { mic: micOn, cam: camOn, level, color, hand: handRaised });
+  send({ type: 'state', mic: micOn, cam: camOn, level, color, hand: handRaised }); render();
 }
+// Профиль дёргает это при входе/изменении уровня, чтобы бейдж у всех обновился сразу, а не ждал следующего действия с мик/камерой.
+window.VH_onLevelChange = () => { if (myId) pushState(); };
 function applyBroadcast() {
   $('#banner').classList.toggle('hidden', !broadcast);
   if (broadcast && !isAdmin) setMic(false);
@@ -628,16 +966,59 @@ $('#bc').onclick = () => send({ type: 'broadcast', on: !broadcast });
 $('#muteall').onclick = () => send({ type: 'mute-all' });
 $('#leave').onclick = () => leave();
 
+// Предупреждение при случайном закрытии/обновлении вкладки во время звонка — особенно важно для админа,
+// чей браузер и есть «сервер» комнаты: если он случайно закроет вкладку, комната пропадёт у всех.
+window.addEventListener('beforeunload', e => {
+  if (!myId || leaving) return;
+  e.preventDefault();
+  e.returnValue = '';   // текст браузер всё равно покажет свой, но это и включает сам диалог подтверждения
+});
+
 async function leave(msg) {
   if (leaving) return; leaving = true;
   try { await wakeLock?.release(); } catch {}
   wakeLock = null;
   let hadRecording = false;
   if (rec) { hadRecording = true; try { await stopRec(); } catch (e) { console.warn(e); } }
+  let summary = null;
+  try { summary = await window.VH_Profile?.trackLeave?.(); } catch (e) { console.warn(e); }
   peers.forEach(p => p.pc.close()); micTrack?.stop(); camTrack?.stop();
   net.close();
   if (msg) alert(msg);
-  setTimeout(() => location.reload(), hadRecording ? 3000 : 600);
+  const doReload = () => location.reload();
+  if (summary && (summary.xpGained > 0 || summary.achievements?.length)) {
+    showSessionSummary(summary, doReload);
+  } else {
+    setTimeout(doReload, hadRecording ? 3000 : 600);
+  }
+}
+
+// RPG-плашка итогов конференции: показывается при выходе, если профиль получил XP/ачивки за сессию
+function showSessionSummary(s, onContinue) {
+  const overlay = $('#sessionSummary');
+  if (!overlay) { onContinue(); return; }
+  $('#rsSubtitle').textContent = `Конференция №${s.sessionNumber}`;
+  $('#rsXpGain').textContent = `+${s.xpGained} XP`;
+  $('#rsLevelLabel').textContent = `Уровень ${s.afterLevel}`;
+  $('#rsXpText').textContent = `${Math.round(s.xp)} / ${s.nextFloor} XP до следующего уровня`;
+  const bar = $('#rsBarfill');
+  bar.style.transition = 'none'; bar.style.width = s.beforePct + '%';
+  const up = $('#rsLevelUp');
+  if (s.leveledUp) { up.textContent = `🎉 Новый уровень: ${s.afterLevel}!`; up.classList.remove('hidden'); }
+  else up.classList.add('hidden');
+  const achBox = $('#rsAchList'); achBox.innerHTML = '';
+  (s.achievements || []).forEach(a => {
+    const d = document.createElement('div');
+    d.className = 'rpg-ach';
+    d.innerHTML = `<div class="ic">🏆</div><div><b>${a.name}</b><span class="d">${a.desc} · +${a.xp} XP</span></div>`;
+    achBox.append(d);
+  });
+  overlay.classList.remove('hidden');
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    bar.style.transition = 'width 1.1s cubic-bezier(.22,1,.36,1)';
+    bar.style.width = s.pct + '%';
+  }));
+  $('#rsContinue').onclick = () => { overlay.classList.add('hidden'); onContinue(); };
 }
 
 function applyVideoQuality() {
@@ -960,18 +1341,22 @@ function createTile(p, isFeatured) {
   const av = document.createElement('div'); av.className = 'av';
   const label = document.createElement('div'); label.className = 'label';
   const tag = document.createElement('span'); tag.className = 'tag'; tag.textContent = 'админ';
-  const nameEl = document.createElement('span');
+  const nameEl = document.createElement('span'); nameEl.className = 'nm';
+  const lvlEl = document.createElement('span'); lvlEl.className = 'lvltag hidden';
   const micEl = document.createElement('span');
-  label.append(tag, nameEl, micEl);
-  el.append(video, av, label);
+  label.append(tag, nameEl, lvlEl, micEl);
+  // Бейдж поднятой руки — в своём углу (а не в строке с именем), чтобы на узкой плитке в полосе
+  // участников он не выталкивал за край значок микрофона (на длинных именах это происходило).
+  const handEl = document.createElement('div'); handEl.className = 'handbadge hidden'; handEl.textContent = '✋';
+  el.append(video, av, handEl, label);
   if (isAdmin && p.id !== myId) {
     const adm = document.createElement('div'); adm.className = 'adm';
-    const mb = document.createElement('button'); mb.textContent = 'Заглушить'; mb.onclick = () => send({ type: 'mute', to: p.id });
-    const kb = document.createElement('button'); kb.textContent = 'Исключить'; kb.onclick = () => send({ type: 'kick', to: p.id });
+    const mb = document.createElement('button'); mb.textContent = '🔇'; mb.title = 'Заглушить'; mb.setAttribute('aria-label', 'Заглушить'); mb.onclick = () => send({ type: 'mute', to: p.id });
+    const kb = document.createElement('button'); kb.textContent = '✖'; kb.title = 'Исключить'; kb.setAttribute('aria-label', 'Исключить'); kb.onclick = () => send({ type: 'kick', to: p.id });
     adm.append(mb, kb); el.append(adm);
   }
   (isFeatured ? $('#spotlight') : $('#strip')).append(el);
-  const t = { el, video, av, tag, nameEl, micEl, featured: isFeatured };
+  const t = { el, video, av, tag, nameEl, micEl, lvlEl, handEl, featured: isFeatured };
   tiles.set(p.id, t);
   return t;
 }
@@ -986,9 +1371,18 @@ function updateTile(p, isFeatured) {
   t.el.classList.toggle('cam', !!p.cam);
   t.tag.style.display = p.admin ? '' : 'none';
   t.nameEl.textContent = p.name + (me ? ' (вы)' : '');
+  t.nameEl.title = p.name;
   t.micEl.textContent = p.mic ? '🎙' : '🔇';
   t.micEl.className = p.mic ? '' : 'muted-ic';
   t.av.textContent = firstChar(p.name);
+  if (p.level > 0) {
+    t.lvlEl.textContent = `★${p.level}`; t.lvlEl.classList.remove('hidden');
+    t.lvlEl.style.background = p.color || '';
+    t.av.style.boxShadow = p.color ? `0 0 0 3px ${p.color}` : '';
+  } else {
+    t.lvlEl.classList.add('hidden'); t.lvlEl.style.background = ''; t.av.style.boxShadow = '';
+  }
+  t.handEl.classList.toggle('hidden', !p.hand);
   if (!t.videoBound) {
     t.video.srcObject = me ? localStream : (peers.get(p.id)?.stream || null);
     if (t.video.srcObject) { tryPlay(t); t.videoBound = true; }
@@ -999,10 +1393,62 @@ function updateTile(p, isFeatured) {
 }
 function render() {
   $('#count').textContent = `${info.size} / 20`;
+  window.VH_Profile?.trackPeople(info.size);
   const ids = new Set(info.keys());
   tiles.forEach((t, id) => { if (!ids.has(id)) { t.el.remove(); tiles.delete(id); } });
   const fId = featuredId();
   info.forEach(p => updateTile(p, p.id === fId));
+  renderLeaderboard();
+}
+
+// --- таблица лидеров: рейтинг участников текущей комнаты по уровню ---
+function renderLeaderboard() {
+  const list = $('#lbList'); if (!list) return;
+  const rows = [...info.values()].sort((a, b) => (b.level || 0) - (a.level || 0) || a.name.localeCompare(b.name));
+  list.innerHTML = rows.map((p, i) => `<div class="lb-row"><span class="lb-rank">${i + 1}</span><span class="lb-name">${p.name}${p.id === myId ? ' (вы)' : ''}</span><span class="lb-lvl">${p.level > 0 ? '★' + p.level : '—'}</span></div>`).join('') || '<div class="hint">Пока никого нет.</div>';
+}
+
+// --- короткий звуковой сигнал (синтезируется, без внешних файлов) — чат/реакции, если вкладка свёрнута ---
+function playPing() {
+  if (!monitorCtx) return;
+  try {
+    const t = monitorCtx.currentTime;
+    const o = monitorCtx.createOscillator(), g = monitorCtx.createGain();
+    o.frequency.value = 880;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.25, t + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.2);
+    o.connect(g); g.connect(monitorCtx.destination);
+    o.start(t); o.stop(t + 0.22);
+  } catch {}
+}
+
+// --- текстовый чат ---
+function addChatMessage(m) {
+  const box = $('#chatMsgs'); if (!box) return;
+  const mine = m.id === myId;
+  const d = document.createElement('div');
+  d.className = 'chat-msg' + (mine ? ' mine' : '');
+  const time = new Date(m.ts || Date.now()).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+  d.innerHTML = `<b>${mine ? 'Вы' : m.name}</b><span class="t">${time}</span><div>${String(m.text).replace(/[<>&]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;' }[c]))}</div>`;
+  box.append(d);
+  box.scrollTop = box.scrollHeight;
+  if (!mine) {
+    if ($('#chatPanel')?.classList.contains('hidden')) { $('#chatDot')?.classList.remove('hidden'); $('#moreDot')?.classList.remove('hidden'); }
+    if (document.hidden) playPing();
+  }
+}
+
+// --- реакции эмодзи: всплывают у всех участников ---
+function spawnReaction(emoji, fromOther) {
+  const overlay = $('#reactOverlay'); if (!overlay || !emoji) return;
+  const el = document.createElement('div');
+  el.className = 'react-fly';
+  el.textContent = emoji;
+  el.style.left = (10 + Math.random() * 80) + '%';
+  overlay.append(el);
+  setTimeout(() => el.remove(), 2300);
+  if (fromOther && document.hidden) playPing();
 }
 </script>
 
@@ -1064,6 +1510,21 @@ try {
 function xpForLevel(lvl) { return Math.round(50 * Math.pow(Math.max(0, lvl - 1), 1.5)); }
 function levelForXp(xp) { let lvl = 1; while (xpForLevel(lvl + 1) <= xp) lvl++; return lvl; }
 
+const CONFERENCE_JOIN_XP = 15;              // фиксированная награда за каждую посещённую конференцию
+let sessionStats = null;                    // снимок прогресса на момент входа, для итоговой RPG-плашки при выходе
+let sessionPeakPeople = 0;                  // максимум участников в комнате за текущую сессию (для ачивки «большая компания»)
+
+// Цвета бейджа/рамки аватара — разблокируются с уровнем, выбираются в профиле
+const COLOR_THEMES = [
+  { id: 'default', name: 'Стандартный', color: '#d9a441', minLevel: 0 },
+  { id: 'emerald', name: 'Изумруд', color: '#3fb68b', minLevel: 3 },
+  { id: 'amethyst', name: 'Аметист', color: '#a855f7', minLevel: 5 },
+  { id: 'ruby', name: 'Рубин', color: '#e5484d', minLevel: 8 },
+  { id: 'sapphire', name: 'Сапфир', color: '#5b8def', minLevel: 12 },
+  { id: 'aurum', name: 'Аурум', color: '#ffd54f', minLevel: 16 }
+];
+function themeById(id) { return COLOR_THEMES.find(t => t.id === id) || COLOR_THEMES[0]; }
+
 const ACHIEVEMENTS = [
   { id: 'first_login', name: 'Добро пожаловать', desc: 'Создали профиль', xp: 10, check: s => true },
   { id: 'sessions_10', name: 'Завсегдатай', desc: 'Посетили 10 конференций', xp: 100, check: s => s.sessionsJoined >= 10 },
@@ -1071,12 +1532,16 @@ const ACHIEVEMENTS = [
   { id: 'minutes_600', name: 'Марафонец', desc: '10 часов в звонках суммарно', xp: 150, check: s => s.totalMinutes >= 600 },
   { id: 'cam_20', name: 'Видеозвезда', desc: 'Включили камеру 20 раз', xp: 50, check: s => s.camEnabledCount >= 20 },
   { id: 'rec_1', name: 'Режиссёр', desc: 'Запустили запись комнаты', xp: 30, check: s => s.recordingsStarted >= 1 },
-  { id: 'streak_7', name: 'Неделя подряд', desc: 'Заходили 7 дней подряд', xp: 100, check: s => s.streak >= 7 }
+  { id: 'streak_7', name: 'Неделя подряд', desc: 'Заходили 7 дней подряд', xp: 100, check: s => s.streak >= 7 },
+  { id: 'host_10', name: 'Хост', desc: 'Создали комнату как администратор 10 раз', xp: 80, check: s => (s.hostSessions || 0) >= 10 },
+  { id: 'night_owl', name: 'Полуночник', desc: 'Зашли в конференцию посреди ночи', xp: 40, check: s => (s.nightJoins || 0) >= 1 },
+  { id: 'marathon_2h', name: 'Марафонец дня', desc: 'Провели один звонок дольше 2 часов', xp: 120, check: s => (s.longSessions || 0) >= 1 },
+  { id: 'big_room', name: 'Большая компания', desc: 'Были в звонке с 10+ участниками одновременно', xp: 90, check: s => (s.maxRoomSize || 0) >= 10 }
 ];
 
 function emptyProfile(username) {
-  return { username, xp: 0, lastDailyAt: '', streak: 0,
-    stats: { sessionsJoined: 0, totalMinutes: 0, camEnabledCount: 0, recordingsStarted: 0 },
+  return { username, xp: 0, lastDailyAt: '', streak: 0, theme: 'default',
+    stats: { sessionsJoined: 0, totalMinutes: 0, camEnabledCount: 0, recordingsStarted: 0, hostSessions: 0, nightJoins: 0, longSessions: 0, maxRoomSize: 0 },
     achievements: {} };
 }
 async function loadProfile(uid) {
@@ -1133,17 +1598,39 @@ function renderProfilePanel() {
   if (!profile) {
     loggedOut?.classList.remove('hidden'); loggedIn?.classList.add('hidden');
     if (toggle) toggle.textContent = fbReady ? 'Войти в профиль (необязательно)' : 'Профиль недоступен';
+    document.getElementById('myLevelTag')?.classList.add('hidden');
+    window.VH_onLevelChange?.();
     return;
   }
   loggedOut?.classList.add('hidden'); loggedIn?.classList.remove('hidden');
   const lvl = levelForXp(profile.xp);
   const curFloor = xpForLevel(lvl), nextFloor = xpForLevel(lvl + 1);
   const pct = Math.max(0, Math.min(100, Math.round((profile.xp - curFloor) / Math.max(1, nextFloor - curFloor) * 100)));
+  const curTheme = themeById(profile.theme);
   document.getElementById('pAvatar').textContent = lvl;
+  document.getElementById('pAvatar').style.background = curTheme.color;
   document.getElementById('pName').textContent = profile.username;
   document.getElementById('pLevelLabel').textContent = `Уровень ${lvl}`;
+  document.getElementById('pStreak').textContent = profile.streak > 0 ? `🔥 Серия: ${profile.streak} ${profile.streak === 1 ? 'день' : 'дней'} подряд` : '';
   document.getElementById('pxpfill').style.width = pct + '%';
   document.getElementById('pxptext').textContent = `${Math.round(profile.xp)} / ${nextFloor} XP до следующего уровня`;
+  const themes = document.getElementById('pThemes'); themes.innerHTML = '';
+  COLOR_THEMES.forEach(th => {
+    const unlocked = lvl >= th.minLevel;
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'ptheme-sw' + (unlocked ? ' unlocked' : '') + (profile.theme === th.id ? ' active' : '');
+    b.style.background = th.color;
+    b.title = unlocked ? th.name : `${th.name} — с уровня ${th.minLevel}`;
+    b.textContent = unlocked ? '' : '🔒';
+    b.disabled = !unlocked;
+    b.onclick = async () => {
+      profile.theme = th.id;
+      await saveProfile();
+      renderProfilePanel();
+    };
+    themes.append(b);
+  });
   const grid = document.getElementById('pAch'); grid.innerHTML = '';
   ACHIEVEMENTS.forEach(a => {
     const got = !!profile.achievements[a.id];
@@ -1153,19 +1640,66 @@ function renderProfilePanel() {
     grid.append(d);
   });
   if (toggle) toggle.textContent = `${profile.username} · Уровень ${lvl}`;
+  const myTag = document.getElementById('myLevelTag');
+  if (myTag) {
+    if (lvl > 0) { myTag.textContent = `★ Ур. ${lvl}`; myTag.classList.remove('hidden'); myTag.style.background = curTheme.color; }
+    else { myTag.classList.add('hidden'); myTag.style.background = ''; }
+  }
+  window.VH_onLevelChange?.();
 }
 
 // --- публичный интерфейс для основного скрипта звонков (он обычный, не модуль) ---
 window.VH_Profile = {
   get level() { return profile ? levelForXp(profile.xp) : 0; },
+  get colorHex() { return profile ? themeById(profile.theme).color : ''; },
   isLoggedIn: () => !!profile,
-  trackJoin: async () => {                         // вызывается при входе в комнату
-    if (!profile) return;
+  trackJoin: async (isAdminNow) => {                // вызывается при входе в комнату
+    if (!profile) { sessionStats = null; return; }
+    sessionStats = {                                 // снимок «до», чтобы на выходе посчитать прирост
+      startXp: profile.xp,
+      startLevel: levelForXp(profile.xp),
+      startAchievements: new Set(Object.keys(profile.achievements)),
+      joinedAt: Date.now()
+    };
+    sessionPeakPeople = 0;
     profile.stats.sessionsJoined++;
+    if (isAdminNow) profile.stats.hostSessions = (profile.stats.hostSessions || 0) + 1;
+    const hour = new Date().getHours();
+    if (hour >= 0 && hour < 5) profile.stats.nightJoins = (profile.stats.nightJoins || 0) + 1;
+    await awardXp(CONFERENCE_JOIN_XP);               // +15 XP за сам факт посещения конференции
     await claimDailyBonus();
     checkAchievements();
     await saveProfile();
     renderProfilePanel();
+  },
+  trackPeople: (count) => {                         // вызывается при каждом обновлении состава участников
+    if (typeof count === 'number' && count > sessionPeakPeople) sessionPeakPeople = count;
+  },
+  trackLeave: async () => {                          // вызывается при выходе из комнаты, возвращает итог для RPG-плашки
+    if (!profile || !sessionStats) { sessionStats = null; return null; }
+    const sessionMinutes = sessionStats.joinedAt ? (Date.now() - sessionStats.joinedAt) / 60000 : 0;
+    if (sessionMinutes >= 120) profile.stats.longSessions = (profile.stats.longSessions || 0) + 1;
+    if (sessionPeakPeople > (profile.stats.maxRoomSize || 0)) profile.stats.maxRoomSize = sessionPeakPeople;
+    checkAchievements();
+    await saveProfile();
+    const afterLevel = levelForXp(profile.xp);
+    const curFloor = xpForLevel(afterLevel), nextFloor = xpForLevel(afterLevel + 1);
+    const beforeFloor = xpForLevel(sessionStats.startLevel), beforeNext = xpForLevel(sessionStats.startLevel + 1);
+    const result = {
+      sessionNumber: profile.stats.sessionsJoined,
+      xpGained: Math.round((profile.xp - sessionStats.startXp) * 10) / 10,
+      beforeLevel: sessionStats.startLevel,
+      afterLevel,
+      leveledUp: afterLevel > sessionStats.startLevel,
+      achievements: ACHIEVEMENTS.filter(a => profile.achievements[a.id] && !sessionStats.startAchievements.has(a.id))
+        .map(a => ({ name: a.name, desc: a.desc, xp: a.xp })),
+      xp: profile.xp, curFloor, nextFloor,
+      pct: Math.max(0, Math.min(100, Math.round((profile.xp - curFloor) / Math.max(1, nextFloor - curFloor) * 100))),
+      beforePct: Math.max(0, Math.min(100, Math.round((sessionStats.startXp - beforeFloor) / Math.max(1, beforeNext - beforeFloor) * 100)))
+    };
+    sessionStats = null; sessionPeakPeople = 0;
+    renderProfilePanel();
+    return result;
   },
   trackMinute: async () => {                        // вызывается раз в минуту, пока человек в звонке
     if (!profile) return;
@@ -1222,6 +1756,58 @@ document.getElementById('pRegister')?.addEventListener('click', async () => {
 });
 document.getElementById('pLogout')?.addEventListener('click', async () => { if (fbReady) await signOut(auth); closeProfileModal(); });
 
+// --- обязательный вход перед комнатой: пока нет аккаунта, форма входа в комнату скрыта ---
+// setPersistence(..., browserLocalPersistence) выше уже включает "запоминание": Firebase сам
+// восстанавливает сессию из localStorage при следующем открытии сайта в этом же браузере,
+// onAuthStateChanged сработает с готовым user без повторного ввода пароля.
+function updateJoinGate() {
+  const gate = document.getElementById('authGate');
+  const form = document.getElementById('f');
+  const checking = document.getElementById('authChecking');
+  const strip = document.querySelector('.profile-strip');
+  const toggle = document.getElementById('profileToggle');
+  checking?.classList.add('hidden');
+  if (!fbReady) {
+    // Firebase не настроен/недоступен — не блокируем полностью звонки из-за этого, пускаем без аккаунта.
+    gate?.classList.add('hidden'); form?.classList.remove('hidden'); strip?.classList.add('hidden');
+    return;
+  }
+  if (profile) {
+    gate?.classList.add('hidden'); form?.classList.remove('hidden'); strip?.classList.remove('hidden');
+    if (toggle) toggle.textContent = `${profile.username} · Профиль`;
+    const nameInput = document.getElementById('name');
+    if (nameInput && !nameInput.value) nameInput.value = profile.username;
+  } else {
+    gate?.classList.remove('hidden'); form?.classList.add('hidden'); strip?.classList.add('hidden');
+  }
+}
+
+document.getElementById('gLogin')?.addEventListener('click', async () => {
+  const err = document.getElementById('gErr'); err.textContent = '';
+  if (!fbReady) { err.textContent = 'Вход недоступен (не настроен Firebase).'; return; }
+  const u = document.getElementById('gUser').value.trim().toLowerCase();
+  const p = document.getElementById('gPass').value;
+  if (!u || !p) { err.textContent = 'Введите имя пользователя и пароль.'; return; }
+  try { await signInWithEmailAndPassword(auth, u + EMAIL_DOMAIN, p); }
+  catch (e) { err.textContent = 'Неверное имя пользователя или пароль.'; }
+});
+document.getElementById('gRegister')?.addEventListener('click', async () => {
+  const err = document.getElementById('gErr'); err.textContent = '';
+  if (!fbReady) { err.textContent = 'Регистрация недоступна (не настроен Firebase).'; return; }
+  const u = document.getElementById('gUser').value.trim().toLowerCase();
+  const p = document.getElementById('gPass').value;
+  if (!/^[a-z0-9_]{3,20}$/.test(u)) { err.textContent = 'Имя: 3-20 символов, латиница/цифры/_'; return; }
+  if (p.length < 6) { err.textContent = 'Пароль минимум 6 символов.'; return; }
+  try {
+    await createUserWithEmailAndPassword(auth, u + EMAIL_DOMAIN, p);
+    profile = emptyProfile(u);
+    checkAchievements();
+    await saveProfile();
+  } catch (e) {
+    err.textContent = e.code === 'auth/email-already-in-use' ? 'Это имя уже занято.' : 'Не удалось создать аккаунт.';
+  }
+});
+
 if (fbReady) {
   onAuthStateChanged(auth, async user => {
     currentUser = user;
@@ -1232,9 +1818,11 @@ if (fbReady) {
       profile = null;
     }
     renderProfilePanel();
+    updateJoinGate();
   });
 } else {
   renderProfilePanel();
+  updateJoinGate();
 }
 </script>
 </body>
