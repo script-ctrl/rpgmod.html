@@ -4,11 +4,28 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>VoiceHub</title>
+<meta name="description" content="VoiceHub — голосовой и видеочат без установки приложений. Переходите по ссылке и общайтесь.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="VoiceHub — войти в голосовую комнату">
+<meta property="og:description" content="Вас зовут в голосовой чат VoiceHub. Ничего устанавливать не нужно — просто откройте ссылку и введите имя.">
+<meta property="og:image" content="og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="VoiceHub — войти в голосовую комнату">
+<meta name="twitter:description" content="Вас зовут в голосовой чат VoiceHub. Ничего устанавливать не нужно — просто откройте ссылку и введите имя.">
+<meta name="twitter:image" content="og-image.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%237ea2f2'/%3E%3Cstop offset='1' stop-color='%235b8def'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='32' cy='32' r='32' fill='url(%23g)'/%3E%3Crect x='26' y='14' width='12' height='24' rx='6' fill='white'/%3E%3Cpath d='M20 30v2a12 12 0 0 0 24 0v-2' stroke='white' stroke-width='4' fill='none' stroke-linecap='round'/%3E%3Cline x1='32' y1='48' x2='32' y2='54' stroke='white' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
 <style>
 :root{--bg:#10141b;--bg2:#171c25;--panel:#1b212b;--panel2:#222a37;--line:#2a3240;--text:#eef1f6;--dim:#8d99ab;--accent:#5b8def;--accent2:#7ea2f2;--bad:#e5484d;--ok:#3fb68b;--shadow:0 10px 30px #0007;color-scheme:dark}
+:root[data-theme="light"]{--bg:#eef1f6;--bg2:#e4e9f1;--panel:#ffffff;--panel2:#f3f5f9;--line:#d8dee8;--text:#1a2230;--dim:#636f82;--accent:#3867d6;--accent2:#5b8def;--bad:#d1393e;--ok:#2f9d76;--shadow:0 10px 30px #0002;color-scheme:light}
+:root[data-theme="light"] body::before{opacity:.4}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
-body{background:radial-gradient(1200px 800px at 50% -12%,#1a2230 0%,var(--bg) 55%);color:var(--text);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+body{position:relative;background:radial-gradient(1200px 800px at 50% -12%,#1a2230 0%,var(--bg) 55%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.02 0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E");background-attachment:fixed;color:var(--text);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+body::before{content:'';position:fixed;inset:-15%;z-index:0;pointer-events:none;opacity:.55;filter:blur(60px);will-change:transform;animation:bgDrift 26s ease-in-out infinite alternate;background:radial-gradient(38% 38% at 18% 22%,color-mix(in srgb,var(--accent) 45%,transparent),transparent 70%),radial-gradient(42% 42% at 82% 78%,color-mix(in srgb,var(--ok) 35%,transparent),transparent 70%)}
+:root[data-theme="light"] body::before{opacity:.3}
+#join,#app{position:relative;z-index:1}
+@keyframes bgDrift{0%{transform:translate(0,0) scale(1)}50%{transform:translate(-4%,3%) scale(1.1)}100%{transform:translate(3%,-4%) scale(1)}}
+@media (prefers-reduced-motion:reduce){body::before{animation:none}}
 button,input{font:inherit;color:inherit}
 button{appearance:none;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 14px;cursor:pointer;color:var(--text);font-weight:600;transition:border-color .15s,transform .1s,background .15s,box-shadow .15s}
 button:hover{border-color:var(--dim)}
@@ -25,14 +42,30 @@ button:disabled{opacity:.5;cursor:not-allowed}
 #join form,#authGate{width:min(380px,100%);display:grid;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:28px 24px;box-shadow:var(--shadow)}
 #join h1{margin:0 0 4px;font-size:28px;letter-spacing:-.02em;background:linear-gradient(90deg,var(--text),var(--accent2));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
 #join p{margin:0 0 8px;color:var(--dim)}
-#authChecking{color:var(--dim);font-size:14px;padding:30px 0;text-align:center}
+#authChecking{color:var(--dim);font-size:14px;padding:30px 0;text-align:center;display:grid;gap:12px;justify-items:center}
+#connectOverlay{position:fixed;inset:0;z-index:50;display:grid;place-items:center;gap:14px;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(6px);text-align:center;padding:20px;animation:panelIn .25s ease}
+#connectOverlay.hidden{display:none}
+.co-rings{position:relative;width:110px;height:110px;display:grid;place-items:center}
+.co-rings span{position:absolute;inset:0;border-radius:50%;border:2px solid var(--accent);opacity:0;animation:coRing 2.2s ease-out infinite}
+.co-rings span:nth-child(2){animation-delay:.7s}
+.co-rings span:nth-child(3){animation-delay:1.4s}
+.co-mic{width:56px;height:56px;border-radius:50%;background:linear-gradient(160deg,var(--accent2),var(--accent));display:grid;place-items:center;font-size:26px;box-shadow:0 6px 20px #0006}
+@keyframes coRing{0%{transform:scale(.55);opacity:.75}100%{transform:scale(1.7);opacity:0}}
+.co-title{font-size:18px;font-weight:700}
+.co-sub{color:var(--dim);font-size:14px;min-height:20px;transition:opacity .2s}
+.spinner{width:26px;height:26px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--accent);animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.err-text:not(:empty),#err:not(:empty){animation:errShake .3s ease}
+@keyframes errShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
 input{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:11px 13px;width:100%;transition:border-color .15s}
 input:hover{border-color:#3a4456}
 input:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .primary{background:linear-gradient(180deg,var(--accent2),var(--accent));border:0;border-radius:10px;padding:12px;font-weight:700;cursor:pointer;color:#fff;box-shadow:0 6px 18px #5b8def4d;transition:transform .12s,box-shadow .12s}
 .primary:hover{transform:translateY(-1px);box-shadow:0 8px 22px #5b8def66}
 .primary:active{transform:translateY(0)}
-.primary:disabled{opacity:.5;cursor:not-allowed;transform:none;box-shadow:none}
+.primary:disabled{opacity:.7;cursor:not-allowed;transform:none;box-shadow:none}
+.primary{display:inline-flex;align-items:center;justify-content:center;gap:9px}
+.btn-spinner{width:16px;height:16px;border-radius:50%;border:2px solid #ffffff55;border-top-color:#fff;animation:spin .7s linear infinite;flex:none}
 #err{color:var(--bad);min-height:1.4em;margin:0}
 .chk{display:flex;gap:8px;align-items:center;color:var(--text)}
 .chk input{width:auto}
@@ -44,6 +77,9 @@ header b{font-size:16px;font-weight:700;letter-spacing:-.01em}
 #count{color:var(--dim);font-size:13px}
 #banner{margin-left:auto;background:var(--accent);color:#fff;border-radius:999px;padding:4px 12px;font-size:12px;font-weight:600}
 #main{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+#main.grid-view{flex-direction:row;flex-wrap:wrap;align-content:flex-start;overflow-y:auto;overflow-x:hidden;padding:10px;gap:10px}
+#main.grid-view #spotlight,#main.grid-view #strip{display:contents}
+#main.grid-view .tile{width:min(280px,calc(50% - 10px));height:auto;aspect-ratio:4/3}
 #spotlight{flex:1;min-height:0;padding:10px 10px 6px;display:flex}
 #spotlight .tile{width:100%;height:100%;aspect-ratio:auto}
 #strip{flex:none;display:flex;gap:8px;padding:0 10px 10px;overflow-x:auto;overflow-y:hidden}
@@ -51,17 +87,22 @@ header b{font-size:16px;font-weight:700;letter-spacing:-.01em}
 #strip .tile .label{font-size:11px;padding:2px 6px;gap:3px;max-width:calc(100% - 16px);overflow:hidden}
 #strip .tile .lvltag{font-size:9px;padding:0 3px}
 #strip .tile .av{font-size:18px}
-.tile{position:relative;background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:16px;overflow:hidden;display:grid;place-items:center;box-shadow:0 4px 16px #0004;transition:box-shadow .2s,border-color .2s}
-.tile.speaking{border-color:var(--ok);box-shadow:0 0 0 2px var(--ok),0 0 20px #3fb68b4d;animation:speakPulse 1.6s ease-in-out infinite}
-@keyframes speakPulse{0%,100%{box-shadow:0 0 0 2px var(--ok),0 0 16px #3fb68b40}50%{box-shadow:0 0 0 2px var(--ok),0 0 26px #3fb68b70}}
+.tile{position:relative;background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:16px;overflow:hidden;display:grid;place-items:center;box-shadow:0 4px 16px #0004;transition:box-shadow .2s,border-color .2s,opacity .25s ease,transform .25s ease}
+.tile.feature-swap{opacity:0;transform:scale(.92)}
+.tile{transition:box-shadow .12s ease-out,border-color .2s}
+.tile.speaking{border-color:var(--ok);box-shadow:0 0 0 2px var(--ok),0 0 calc(8px + 28px*var(--vol,.3)) rgba(63,182,139,calc(.35 + .4*var(--vol,.3)))}
 .tile-in{animation:tileIn .35s cubic-bezier(.22,1,.36,1) both}
 @keyframes tileIn{from{opacity:0;transform:scale(.92) translateY(6px)}to{opacity:1;transform:scale(1) translateY(0)}}
 .tile video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.tile .av{width:clamp(36px,25%,72px);height:clamp(36px,25%,72px);border-radius:50%;background:linear-gradient(160deg,#3a4457,#232a36);display:grid;place-items:center;font-size:26px;font-weight:700}
+.tile .av{width:clamp(36px,25%,72px);height:clamp(36px,25%,72px);border-radius:50%;background:linear-gradient(160deg,#3a4457,#232a36);display:grid;place-items:center;font-size:26px;font-weight:700;color:#fff;text-shadow:0 1px 3px #0005;box-shadow:inset 0 2px 5px #ffffff2e,inset 0 -6px 14px #00000040,0 2px 10px #0003}
 .tile.cam .av{display:none}
 .tile:not(.cam) video{opacity:0}
 .label{position:absolute;left:8px;bottom:8px;display:flex;gap:6px;align-items:center;background:#000a;border-radius:8px;padding:3px 9px;font-size:13px}
-.tag{background:var(--accent);border-radius:6px;padding:0 5px;font-size:11px}
+.tag{background:linear-gradient(135deg,#ffd76a,#ffb020);color:#3a2800;border-radius:50%;width:18px;height:18px;min-width:18px;display:inline-flex;align-items:center;justify-content:center;font-size:11px;line-height:1;box-shadow:0 0 0 1px #0000001a,0 1px 3px #ffb02066}
+.sig{font-size:11px;filter:grayscale(1) opacity(.6)}
+.sig.weak{filter:none;animation:sigPulse 1.4s ease-in-out infinite}
+.sig.bad{filter:none;animation:sigPulse 1s ease-in-out infinite}
+@keyframes sigPulse{0%,100%{opacity:.55}50%{opacity:1}}
 .muted-ic{color:var(--bad)}
 .adm{position:absolute;right:6px;top:6px;left:6px;display:flex;gap:4px;justify-content:flex-end;max-width:calc(100% - 12px)}
 .adm button{background:#000a;border:0;border-radius:8px;padding:4px 7px;font-size:13px;line-height:1;cursor:pointer;flex:none}
@@ -69,6 +110,9 @@ header b{font-size:16px;font-weight:700;letter-spacing:-.01em}
 .soundbtn{position:absolute;left:8px;bottom:40px;z-index:2;background:var(--accent);color:#fff;border:0;border-radius:8px;padding:4px 10px;cursor:pointer;font-size:13px}
 #recmeter{color:var(--dim);font:12px ui-monospace,Menlo,monospace}
 #recbanner{background:var(--bad);color:#fff;border-radius:999px;padding:4px 12px;font-size:12px;font-weight:600}
+#viewToggle{margin-left:auto;width:32px;height:32px;padding:0;border-radius:999px;background:var(--panel2);border:1px solid var(--line);color:var(--text);font-size:16px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer}
+#viewToggle:hover{background:var(--panel)}
+#viewToggle.on{background:var(--accent);color:#fff;border-color:transparent}
 #musicbar{display:flex;gap:14px;align-items:center;padding:10px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap;background:var(--bg2)}
 /* на плеер нельзя нажимать: паузой управляет только админ. Прозрачный слой перехватывает клики поверх iframe */
 #ytbox{position:relative;width:320px;height:180px;background:linear-gradient(160deg,#1c222c,#0d1015);border:1px solid var(--line);border-radius:12px;overflow:hidden;flex:none;pointer-events:none}
@@ -89,7 +133,14 @@ header b{font-size:16px;font-weight:700;letter-spacing:-.01em}
 .lb-row{display:flex;align-items:center;gap:10px;padding:8px 6px;border-bottom:1px solid var(--line);font-size:14px;border-radius:8px;transition:background .15s}
 .lb-row:hover{background:var(--bg)}
 .lb-row:last-child{border-bottom:0}
-.lb-rank{width:20px;text-align:center;color:var(--dim);font-weight:700;flex:none}
+.lb-rank{width:22px;text-align:center;color:var(--dim);font-weight:700;flex:none;font-size:15px}
+.lb-row.top1{background:linear-gradient(90deg,#d9a44122,transparent)}
+.lb-row.top2{background:linear-gradient(90deg,#c0c7d122,transparent)}
+.lb-row.top3{background:linear-gradient(90deg,#cd7f4622,transparent)}
+.lb-row.top1 .lb-name{font-weight:700;color:#f0c674}
+.lb-empty,.chat-msgs:empty::before{display:block;text-align:center;color:var(--dim);font-size:13px;padding:28px 10px;line-height:1.8}
+.lb-empty b{display:block;font-size:28px;line-height:1.4}
+.chat-msgs:empty::before{content:'💬\A Пока нет сообщений — напишите первым!';white-space:pre-wrap}
 .lb-name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lb-lvl{color:#d9a441;font-weight:700;font-size:13px;flex:none}
 .chat-msgs{display:flex;flex-direction:column;gap:6px;max-height:40vh;overflow-y:auto}
@@ -106,8 +157,13 @@ header b{font-size:16px;font-weight:700;letter-spacing:-.01em}
 .react-picker button{background:none;border:0;font-size:24px;cursor:pointer;line-height:1;padding:2px;transition:transform .15s}
 .react-picker button:hover{transform:scale(1.25)}
 #reactOverlay{position:fixed;inset:0;pointer-events:none;z-index:45;overflow:hidden}
-.react-fly{position:absolute;bottom:80px;font-size:34px;animation:reactUp 2.2s ease-out forwards}
-@keyframes reactUp{0%{transform:translateY(0) scale(.5);opacity:0}15%{opacity:1;transform:translateY(-20px) scale(1.15)}100%{transform:translateY(-340px) scale(1);opacity:0}}
+.react-fly{position:absolute;bottom:80px;font-size:34px;filter:drop-shadow(0 4px 10px #0005);animation:reactUp 2.4s cubic-bezier(.17,.67,.3,1) forwards}
+@keyframes reactUp{
+  0%{transform:translate(0,0) scale(.4) rotate(0deg);opacity:0}
+  12%{opacity:1;transform:translate(calc(var(--drift,0) * .25),-24px) scale(1.25) rotate(calc(var(--spin,0) * .3));filter:blur(0)}
+  45%{transform:translate(calc(var(--drift,0) * .6),-170px) scale(1.05) rotate(calc(var(--spin,0) * .65))}
+  100%{transform:translate(var(--drift,0),-360px) scale(.85) rotate(var(--spin,0));opacity:0;filter:blur(1.5px)}
+}
 @media (max-width:600px){ #devpanel,.sidepanel{bottom:64px} .react-picker{bottom:64px} }
 /* панель управления */
 footer{display:flex;justify-content:center;gap:10px;padding:14px;border-top:1px solid var(--line);flex-wrap:wrap;background:var(--bg2)}
@@ -163,13 +219,28 @@ footer button:disabled{opacity:.4;cursor:not-allowed;transform:none}
 .vh-toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--accent);color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;font-weight:600;z-index:60;box-shadow:0 8px 24px #0006;animation:vhtoastin .3s ease}
 .lvltag{background:#d9a441;color:#1b140a;border-radius:999px;padding:1px 7px;font-size:11px;font-weight:700}
 #myLevelTag{margin-left:4px}
-.handbadge{position:absolute;left:6px;top:6px;background:var(--accent);color:#fff;border-radius:50%;width:24px;height:24px;display:grid;place-items:center;font-size:13px;animation:handPulse 1s ease-in-out infinite;box-shadow:0 2px 6px #0008}
-@keyframes handPulse{0%,100%{opacity:1}50%{opacity:.5}}
+.handbadge{position:absolute;left:6px;top:6px;background:var(--accent);color:#fff;border-radius:50%;width:24px;height:24px;display:grid;place-items:center;font-size:13px;box-shadow:0 2px 6px #0008,0 0 0 4px #5b8def33}
+.handbadge span{display:inline-block;animation:handWave .9s ease-in-out infinite}
+@keyframes handWave{0%,100%{transform:rotate(0deg) scale(1)}20%{transform:rotate(-18deg) scale(1.1)}40%{transform:rotate(14deg) scale(1.1)}60%{transform:rotate(-10deg) scale(1.05)}80%{transform:rotate(6deg) scale(1.05)}}
 .label .nm{max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-block;vertical-align:bottom}
 #strip .tile .label .nm{max-width:40px}
 @keyframes vhtoastin{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}
 /* RPG-плашка итогов конференции (показывается при выходе из звонка) */
-.rpg-card{background:linear-gradient(160deg,#1b1b2e,#0d0d16);border:2px solid #f5c542;border-radius:16px;padding:28px 22px;width:min(380px,100%);text-align:center;box-shadow:0 0 50px #f5c54233,inset 0 0 30px #00000066;animation:rpgIn .35s cubic-bezier(.22,1,.36,1)}
+.rpg-card{position:relative;z-index:1;background:linear-gradient(160deg,#1b1b2e,#0d0d16);border:2px solid #f5c542;border-radius:16px;padding:28px 22px;width:min(380px,100%);text-align:center;box-shadow:0 0 50px #f5c54233,inset 0 0 30px #00000066;animation:rpgIn .35s cubic-bezier(.22,1,.36,1)}
+#confettiLayer{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+#tourScrim{position:fixed;inset:0;z-index:70;background:#000a;animation:fadeIn .2s ease}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+#tourHighlight{position:fixed;z-index:71;border-radius:12px;box-shadow:0 0 0 4px var(--accent),0 0 0 2000px #000a;transition:top .25s,left .25s,width .25s,height .25s;pointer-events:none}
+#tourTip{position:fixed;z-index:72;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;width:min(300px,86vw);box-shadow:var(--shadow);transition:top .25s,left .25s;animation:modalIn .2s ease}
+#tourText{font-size:14px;line-height:1.5;margin-bottom:12px}
+.tour-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#tourStep{font-size:12px;color:var(--dim);flex:none}
+.tour-btns{display:flex;gap:8px}
+.tour-skip{background:none;border:0;color:var(--dim);padding:8px 6px;box-shadow:none}
+.tour-skip:hover{color:var(--text)}
+.tour-next{padding:8px 16px}
+.confetti-piece{position:absolute;top:-10px;width:8px;height:14px;opacity:.9;animation-name:confettiFall;animation-timing-function:cubic-bezier(.25,.46,.45,.94);animation-fill-mode:forwards}
+@keyframes confettiFall{0%{transform:translateY(0) translateX(0) rotate(0deg);opacity:1}100%{transform:translateY(100vh) translateX(var(--drift)) rotate(var(--rot));opacity:0}}
 @keyframes rpgIn{from{opacity:0;transform:scale(.85) translateY(10px)}to{opacity:1;transform:scale(1) translateY(0)}}
 .rpg-title{font-size:13px;letter-spacing:1.5px;text-transform:uppercase;color:#9aa0b4;margin-bottom:2px}
 .rpg-subtitle{font-size:20px;font-weight:800;color:#f5c542;margin-bottom:14px;text-shadow:0 0 16px #f5c54255}
@@ -192,7 +263,7 @@ footer button:disabled{opacity:.4;cursor:not-allowed;transform:none}
 </head>
 <body>
 <section id="join">
-  <div id="authChecking">Проверяем вход…</div>
+  <div id="authChecking"><div class="spinner"></div>Проверяем вход…</div>
   <div id="authGate" class="hidden">
     <div><h1>VoiceHub</h1><p>Чтобы пользоваться VoiceHub, войдите в аккаунт или создайте новый.</p></div>
     <input id="gUser" placeholder="Имя пользователя (лат. буквы, цифры, _)" maxlength="20">
@@ -211,13 +282,18 @@ footer button:disabled{opacity:.4;cursor:not-allowed;transform:none}
     <label id="adminRow" class="chk"><input id="admin" type="checkbox"> Я администратор — создать комнату</label>
     <p id="adminHint" class="hint">Админ заходит первым и создаёт комнату. Участники заходят по тому же названию, пока админ в сети.</p>
     <p id="err"></p>
-    <button class="primary">Войти в комнату</button>
+    <button class="primary" data-label="Войти в комнату">Войти в комнату</button>
   </form>
   <div class="profile-strip hidden"><button id="profileToggle" type="button" class="linklike">Профиль</button></div>
+  <div id="connectOverlay" class="hidden">
+    <div class="co-rings"><span></span><span></span><span></span><div class="co-mic">🎙</div></div>
+    <div class="co-title">Подключаемся…</div>
+    <div class="co-sub" id="coSub">Устанавливаем защищённое соединение</div>
+  </div>
 </section>
 
 <section id="app" class="hidden">
-  <header><b id="rn"></b><span id="count"></span><span id="myLevelTag" class="hidden lvltag"></span><span id="banner" class="hidden">Говорит администратор</span><span id="recbanner" class="hidden">● Идёт запись</span><span id="recmeter" class="hidden"></span></header>
+  <header><b id="rn"></b><span id="count"></span><span id="myLevelTag" class="hidden lvltag"></span><span id="banner" class="hidden">Говорит администратор</span><span id="recbanner" class="hidden">● Идёт запись</span><span id="recmeter" class="hidden"></span><button id="viewToggle" class="hbtn" title="Вид: сетка" aria-label="Переключить вид">⊞</button></header>
   <div id="musicbar" class="hidden">
     <div id="ytbox"><div id="yt"></div></div>
     <div class="mctl">
@@ -262,6 +338,7 @@ footer button:disabled{opacity:.4;cursor:not-allowed;transform:none}
     <button id="chatBtn" class="chatbadge">Чат<span id="chatDot" class="dot hidden"></span></button>
     <button id="dev">Устройства</button>
     <button id="profileBtn">Профиль</button>
+    <button id="themeToggle">🌙 Светлая тема</button>
   </div>
   <footer>
     <button id="mic">Микрофон</button>
@@ -314,7 +391,20 @@ footer button:disabled{opacity:.4;cursor:not-allowed;transform:none}
   </div>
 </div>
 
+<div id="tourScrim" class="hidden"></div>
+<div id="tourHighlight" class="hidden"></div>
+<div id="tourTip" class="hidden">
+  <div id="tourText"></div>
+  <div class="tour-row">
+    <span id="tourStep"></span>
+    <div class="tour-btns">
+      <button id="tourSkip" type="button" class="tour-skip">Пропустить</button>
+      <button id="tourNext" type="button" class="primary tour-next">Далее</button>
+    </div>
+  </div>
+</div>
 <div id="sessionSummary" class="hidden modal-overlay">
+  <div id="confettiLayer"></div>
   <div class="rpg-card">
     <div class="rpg-title">Конференция завершена</div>
     <div id="rsSubtitle" class="rpg-subtitle">Конференция #1</div>
@@ -385,7 +475,7 @@ let peer = null;
 const hub = { clients: new Map(), broadcast: false, music: null, recording: false, next: 1 };
 const net = { send: () => {}, close: () => {} };
 const send = m => net.send(m);
-const setErr = t => { $('#err').textContent = t; joining = false; const b = $('#f button'); if (b) b.disabled = false; };
+const setErr = t => { $('#err').textContent = t; joining = false; const b = $('#f button'); if (b) { b.disabled = false; b.innerHTML = b.dataset.label; } };
 async function roomPeerId(room) {
   const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('voicehub:' + room.toLowerCase()));
   return 'vh-' + [...new Uint8Array(d)].slice(0, 12).map(x => x.toString(16).padStart(2, '0')).join('');
@@ -393,8 +483,9 @@ async function roomPeerId(room) {
 $('#f').onsubmit = async e => {
   e.preventDefault();
   if (joining) return;
+  requestNotifyPermission();
   joining = true; setErr('');
-  const btn = e.target.querySelector('button'); if (btn) btn.disabled = true;
+  const btn = e.target.querySelector('button'); if (btn) { btn.disabled = true; btn.innerHTML = '<span class="btn-spinner"></span>Подключение…'; }
   if (!window.Peer) return setErr('Не загрузилась библиотека PeerJS: проверьте интернет.');
   const name = $('#name').value.trim(), room = $('#room').value.trim();
   if (!name) return setErr('Введите имя.');
@@ -593,15 +684,18 @@ async function onMsg(m) {
       pushState();
       keepAwake();
       window.VH_Profile?.trackJoin(isAdmin);
+      maybeStartOnboarding();
       break;
-    case 'peer-joined': info.set(m.peer.id, m.peer); connect(m.peer, false); render(); break;
-    case 'peer-left':
+    case 'peer-joined': info.set(m.peer.id, m.peer); connect(m.peer, false); render(); playJoinSound(); break;
+    case 'peer-left': {
+      const leftName = info.get(m.id)?.name;
       recSrc.get(m.id)?.disconnect(); recSrc.delete(m.id);
       { const a = analysers.get(m.id); if (a) { try { a.analyser.disconnect(); a.src.disconnect(); } catch {} } analysers.delete(m.id); }
-      peers.get(m.id)?.pc.close(); peers.delete(m.id); info.delete(m.id); render(); break;
+      peers.get(m.id)?.pc.close(); peers.delete(m.id); info.delete(m.id); render(); playLeaveSound(); notifyBrowser('VoiceHub', leftName ? `${leftName} вышел(а) из комнаты` : 'Участник вышел из комнаты'); break;
+    }
     case 'state': {
       const prev = info.get(m.id);
-      if (prev && !prev.hand && m.hand) toast(`✋ ${prev.name} поднял(а) руку`);
+      if (prev && !prev.hand && m.hand) { toast(`✋ ${prev.name} поднял(а) руку`); notifyBrowser('VoiceHub', `✋ ${prev.name} поднял(а) руку`); }
       Object.assign(prev || {}, { mic: m.mic, cam: m.cam, level: m.level, color: m.color, hand: m.hand });
       render();
       break;
@@ -809,6 +903,58 @@ function toast(text) {
   document.body.append(el);
   setTimeout(() => el.remove(), 2500);
 }
+
+// --- уведомления браузера, когда вкладка свёрнута: просим разрешение заранее (в обработчике клика по "Войти") ---
+function requestNotifyPermission() {
+  try { if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission(); } catch {}
+}
+function notifyBrowser(title, body) {
+  try {
+    if (!('Notification' in window)) return;
+    if (Notification.permission !== 'granted') return;
+    if (!document.hidden) return;
+    const iconHref = document.querySelector('link[rel="icon"]')?.href;
+    const n = new Notification(title, { body, icon: iconHref, silent: true });
+    n.onclick = () => { try { window.focus(); } catch {} n.close(); };
+    setTimeout(() => n.close(), 6000);
+  } catch {}
+}
+
+// --- тема оформления: тёмная (по умолчанию) / светлая, запоминается в этом браузере ---
+function applyTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  const btn = $('#themeToggle');
+  if (btn) btn.textContent = theme === 'light' ? '🌙 Тёмная тема' : '🌙 Светлая тема';
+}
+(() => {
+  let saved = 'dark';
+  try { saved = localStorage.getItem('vh_theme') || 'dark'; } catch {}
+  applyTheme(saved);
+})();
+$('#themeToggle')?.addEventListener('click', () => {
+  const cur = document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
+  const next = cur === 'light' ? 'dark' : 'light';
+  applyTheme(next);
+  try { localStorage.setItem('vh_theme', next); } catch {}
+});
+
+// --- переключатель вида: обычный спотлайт+лента / равная сетка плиток ---
+function applyGridView(on) {
+  const main = $('#main'); if (!main) return;
+  main.classList.toggle('grid-view', on);
+  const btn = $('#viewToggle');
+  if (btn) { btn.classList.toggle('on', on); btn.title = on ? 'Вид: спотлайт' : 'Вид: сетка'; btn.textContent = on ? '▣' : '⊞'; }
+}
+(() => {
+  let on = false;
+  try { on = localStorage.getItem('vh_gridview') === '1'; } catch {}
+  applyGridView(on);
+})();
+$('#viewToggle')?.addEventListener('click', () => {
+  const next = !$('#main')?.classList.contains('grid-view');
+  applyGridView(next);
+  try { localStorage.setItem('vh_gridview', next ? '1' : '0'); } catch {}
+});
 
 // --- запоминаем последние имя/комнату в этом браузере, чтобы не вводить заново каждый раз ---
 (() => {
@@ -1031,7 +1177,7 @@ function showSessionSummary(s, onContinue) {
   const bar = $('#rsBarfill');
   bar.style.transition = 'none'; bar.style.width = s.beforePct + '%';
   const up = $('#rsLevelUp');
-  if (s.leveledUp) { up.textContent = `🎉 Новый уровень: ${s.afterLevel}!`; up.classList.remove('hidden'); }
+  if (s.leveledUp) { up.textContent = `🎉 Новый уровень: ${s.afterLevel}!`; up.classList.remove('hidden'); spawnConfetti(); }
   else up.classList.add('hidden');
   const achBox = $('#rsAchList'); achBox.innerHTML = '';
   (s.achievements || []).forEach(a => {
@@ -1047,6 +1193,67 @@ function showSessionSummary(s, onContinue) {
   }));
   $('#rsContinue').onclick = () => { overlay.classList.add('hidden'); onContinue(); };
 }
+const CONFETTI_COLORS = ['#d9a441', '#5b8def', '#3fb68b', '#e5484d', '#a855f7', '#ffd54f'];
+function spawnConfetti() {
+  const layer = $('#confettiLayer'); if (!layer) return;
+  layer.innerHTML = '';
+  for (let i = 0; i < 60; i++) {
+    const p = document.createElement('div');
+    p.className = 'confetti-piece';
+    p.style.left = Math.random() * 100 + '%';
+    p.style.background = CONFETTI_COLORS[i % CONFETTI_COLORS.length];
+    p.style.animationDelay = (Math.random() * 0.4) + 's';
+    p.style.animationDuration = (2.2 + Math.random() * 1.2) + 's';
+    p.style.setProperty('--drift', (Math.random() * 120 - 60) + 'px');
+    p.style.setProperty('--rot', (Math.random() * 720 - 360) + 'deg');
+    layer.append(p);
+  }
+  setTimeout(() => { layer.innerHTML = ''; }, 3600);
+}
+
+// --- короткая обучающая подсказка для новичков: показывается один раз на этом устройстве ---
+const TOUR_STEPS = [
+  { sel: '#mic', text: 'Включает и выключает ваш микрофон. Остальные участники сразу увидят, если вы заглушены.' },
+  { sel: '#hand', text: 'Поднимите руку, чтобы привлечь внимание — у всех появится мигающий значок рядом с вашим именем.' },
+  { sel: '#moreBtn', text: 'Здесь спрятаны чат, рейтинг комнаты, ваш профиль с уровнем и опытом (XP), и другие настройки.' },
+  { sel: 'header', text: 'Название комнаты и число участников. Если справа появится звезда с цифрой — это ваш уровень, он растёт за время в звонках.' },
+];
+let tourIdx = 0;
+function maybeStartOnboarding() {
+  try { if (localStorage.getItem('vh_onboarded')) return; } catch { return; }
+  tourIdx = 0;
+  setTimeout(showTourStep, 700);
+}
+function tourFinish() {
+  try { localStorage.setItem('vh_onboarded', '1'); } catch {}
+  $('#tourScrim')?.classList.add('hidden');
+  $('#tourHighlight')?.classList.add('hidden');
+  $('#tourTip')?.classList.add('hidden');
+}
+function showTourStep() {
+  if (tourIdx >= TOUR_STEPS.length) { tourFinish(); return; }
+  const step = TOUR_STEPS[tourIdx];
+  const el = document.querySelector(step.sel);
+  if (!el || el.offsetParent === null) { tourIdx++; showTourStep(); return; }
+  const r = el.getBoundingClientRect();
+  $('#tourScrim').classList.remove('hidden');
+  const hl = $('#tourHighlight');
+  hl.classList.remove('hidden');
+  hl.style.left = (r.left - 6) + 'px'; hl.style.top = (r.top - 6) + 'px';
+  hl.style.width = (r.width + 12) + 'px'; hl.style.height = (r.height + 12) + 'px';
+  $('#tourText').textContent = step.text;
+  $('#tourStep').textContent = `${tourIdx + 1} / ${TOUR_STEPS.length}`;
+  $('#tourNext').textContent = tourIdx === TOUR_STEPS.length - 1 ? 'Понятно!' : 'Далее';
+  const tip = $('#tourTip');
+  tip.classList.remove('hidden');
+  const tipW = Math.min(300, window.innerWidth * 0.86), margin = 12;
+  let left = Math.min(Math.max(r.left, margin), window.innerWidth - tipW - margin);
+  let top = r.bottom + margin;
+  if (top + 150 > window.innerHeight) top = Math.max(margin, r.top - 150 - margin);
+  tip.style.left = left + 'px'; tip.style.top = top + 'px';
+}
+$('#tourNext')?.addEventListener('click', () => { tourIdx++; showTourStep(); });
+$('#tourSkip')?.addEventListener('click', tourFinish);
 
 function applyVideoQuality() {
   const n = peers.size;
@@ -1089,9 +1296,50 @@ startTicker(() => {
     const rms = Math.sqrt(s / a.buf.length);
     a.smoothed = a.smoothed * 0.6 + rms * 0.4;   // сглаживание — убирает мерцание рамки на коротких щелчках/шуме
     const t = tiles.get(id);
-    if (t) t.el.classList.toggle('speaking', a.smoothed > 0.02);
+    if (t) {
+      t.el.classList.toggle('speaking', a.smoothed > 0.02);
+      t.el.style.setProperty('--vol', Math.max(0, Math.min(1, a.smoothed * 9)).toFixed(2));
+    }
   });
 }, 300);
+
+// --- индикатор слабого соединения: смотрим реальную статистику WebRTC (потери пакетов, джиттер) ---
+const connStats = new Map(); // id -> { lost, recv }
+startTicker(async () => {
+  for (const [id, p] of peers) {
+    if (!p.pc) continue;
+    const t = tiles.get(id);
+    if (!t?.sigEl) continue;
+    try {
+      const ice = p.pc.iceConnectionState;
+      if (ice === 'disconnected' || ice === 'failed') {
+        t.sigEl.classList.remove('hidden', 'weak'); t.sigEl.classList.add('bad');
+        t.sigEl.title = 'Плохое соединение'; continue;
+      }
+      const stats = await p.pc.getStats();
+      let lost = 0, recv = 0, jitter = 0, n = 0;
+      stats.forEach(r => {
+        if (r.type === 'inbound-rtp' && !r.isRemote) {
+          lost += r.packetsLost || 0; recv += r.packetsReceived || 0;
+          if (typeof r.jitter === 'number') { jitter += r.jitter; n++; }
+        }
+      });
+      const prev = connStats.get(id) || { lost: 0, recv: 0 };
+      const dLost = Math.max(0, lost - prev.lost), dRecv = Math.max(0, recv - prev.recv);
+      connStats.set(id, { lost, recv });
+      const total = dLost + dRecv;
+      const lossRatio = total > 0 ? dLost / total : 0;
+      const avgJitter = n ? jitter / n : 0;
+      let cls = '';
+      if (lossRatio > 0.12 || avgJitter > 0.08) cls = 'bad';
+      else if (lossRatio > 0.04 || avgJitter > 0.04) cls = 'weak';
+      t.sigEl.classList.toggle('hidden', !cls);
+      t.sigEl.classList.toggle('weak', cls === 'weak');
+      t.sigEl.classList.toggle('bad', cls === 'bad');
+      if (cls) t.sigEl.title = cls === 'bad' ? 'Плохое соединение' : 'Слабое соединение';
+    } catch {}
+  }
+}, 4000);
 
 // --- музыка с YouTube: админ выбирает трек, у всех играет синхронно ---
 let yt, ytReady = false, apiReady = false, music = null, curVid = null;
@@ -1368,14 +1616,15 @@ function createTile(p, isFeatured) {
   // звук собеседников всегда идёт через AudioContext (attachAnalyser), видео-тег только для картинки с камеры
   const av = document.createElement('div'); av.className = 'av';
   const label = document.createElement('div'); label.className = 'label';
-  const tag = document.createElement('span'); tag.className = 'tag'; tag.textContent = 'админ';
+  const tag = document.createElement('span'); tag.className = 'tag'; tag.textContent = '👑'; tag.title = 'Админ'; tag.setAttribute('aria-label', 'Админ');
   const nameEl = document.createElement('span'); nameEl.className = 'nm';
   const lvlEl = document.createElement('span'); lvlEl.className = 'lvltag hidden';
   const micEl = document.createElement('span');
-  label.append(tag, nameEl, lvlEl, micEl);
+  const sigEl = document.createElement('span'); sigEl.className = 'sig hidden'; sigEl.textContent = '📶'; sigEl.title = 'Слабое соединение';
+  label.append(tag, nameEl, lvlEl, micEl, sigEl);
   // Бейдж поднятой руки — в своём углу (а не в строке с именем), чтобы на узкой плитке в полосе
   // участников он не выталкивал за край значок микрофона (на длинных именах это происходило).
-  const handEl = document.createElement('div'); handEl.className = 'handbadge hidden'; handEl.textContent = '✋';
+  const handEl = document.createElement('div'); handEl.className = 'handbadge hidden'; handEl.innerHTML = '<span>✋</span>';
   el.append(video, av, handEl, label);
   if (isAdmin && p.id !== myId) {
     const adm = document.createElement('div'); adm.className = 'adm';
@@ -1384,7 +1633,7 @@ function createTile(p, isFeatured) {
     adm.append(mb, kb); el.append(adm);
   }
   (isFeatured ? $('#spotlight') : $('#strip')).append(el);
-  const t = { el, video, av, tag, nameEl, micEl, lvlEl, handEl, featured: isFeatured };
+  const t = { el, video, av, tag, nameEl, micEl, lvlEl, handEl, sigEl, featured: isFeatured };
   tiles.set(p.id, t);
   return t;
 }
@@ -1393,7 +1642,9 @@ function updateTile(p, isFeatured) {
   if (!t) t = createTile(p, isFeatured);
   else if (t.featured !== isFeatured) {                        // статус «главный» сменился — переносим плитку в другой контейнер
     t.featured = isFeatured;
+    t.el.classList.add('feature-swap');
     (isFeatured ? $('#spotlight') : $('#strip')).append(t.el);
+    requestAnimationFrame(() => requestAnimationFrame(() => t.el.classList.remove('feature-swap')));
   }
   const me = p.id === myId;
   t.el.classList.toggle('cam', !!p.cam);
@@ -1403,8 +1654,8 @@ function updateTile(p, isFeatured) {
   t.micEl.textContent = p.mic ? '🎙' : '🔇';
   t.micEl.className = p.mic ? '' : 'muted-ic';
   t.av.textContent = firstChar(p.name);
-  const hue = nameHue(p.name);
-  t.av.style.background = `linear-gradient(160deg, hsl(${hue} 50% 42%), hsl(${hue} 50% 24%))`;
+  const hue = nameHue(p.name), hue2 = (hue + 46) % 360;
+  t.av.style.background = `radial-gradient(120% 120% at 25% 20%, hsl(${hue2} 85% 68% / .55), transparent 55%), linear-gradient(155deg, hsl(${hue} 70% 54%), hsl(${hue2} 60% 30%))`;
   if (p.level > 0) {
     t.lvlEl.textContent = `★${p.level}`; t.lvlEl.classList.remove('hidden');
     t.lvlEl.style.background = p.color || '';
@@ -1432,10 +1683,11 @@ function render() {
 }
 
 // --- таблица лидеров: рейтинг участников текущей комнаты по уровню ---
+const LB_MEDALS = ['🥇', '🥈', '🥉'];
 function renderLeaderboard() {
   const list = $('#lbList'); if (!list) return;
   const rows = [...info.values()].sort((a, b) => (b.level || 0) - (a.level || 0) || a.name.localeCompare(b.name));
-  list.innerHTML = rows.map((p, i) => `<div class="lb-row"><span class="lb-rank">${i + 1}</span><span class="lb-name">${p.name}${p.id === myId ? ' (вы)' : ''}</span><span class="lb-lvl">${p.level > 0 ? '★' + p.level : '—'}</span></div>`).join('') || '<div class="hint">Пока никого нет.</div>';
+  list.innerHTML = rows.map((p, i) => `<div class="lb-row${i < 3 ? ' top' + (i + 1) : ''}"><span class="lb-rank">${LB_MEDALS[i] || (i + 1)}</span><span class="lb-name">${p.name}${p.id === myId ? ' (вы)' : ''}</span><span class="lb-lvl">${p.level > 0 ? '★' + p.level : '—'}</span></div>`).join('') || '<div class="lb-empty"><b>🏆</b>Пока никого нет</div>';
 }
 
 // --- короткий звуковой сигнал (синтезируется, без внешних файлов) — чат/реакции, если вкладка свёрнута ---
@@ -1453,6 +1705,29 @@ function playPing() {
   } catch {}
 }
 
+// --- короткие тональные сигналы: вход/выход участника, разблокировка достижения ---
+function ensureMonitorCtx() {
+  if (!monitorCtx) { try { monitorCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch { return null; } }
+  return monitorCtx;
+}
+function playTone(freq, dur, delay = 0, startGain = 0.18) {
+  const ctx = ensureMonitorCtx(); if (!ctx) return;
+  try {
+    const t = ctx.currentTime + delay;
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.frequency.value = freq;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(startGain, t + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(ctx.destination);
+    o.start(t); o.stop(t + dur + 0.02);
+  } catch {}
+}
+function playJoinSound() { playTone(523, 0.12); playTone(784, 0.16, 0.09); }
+function playLeaveSound() { playTone(660, 0.12); playTone(415, 0.18, 0.08); }
+function playAchievementSound() { playTone(523, 0.1); playTone(659, 0.1, 0.08); playTone(880, 0.22, 0.16, 0.22); }
+window.VH_playAchievementSound = playAchievementSound;
+
 // --- текстовый чат ---
 function addChatMessage(m) {
   const box = $('#chatMsgs'); if (!box) return;
@@ -1465,7 +1740,7 @@ function addChatMessage(m) {
   box.scrollTop = box.scrollHeight;
   if (!mine) {
     if ($('#chatPanel')?.classList.contains('hidden')) { $('#chatDot')?.classList.remove('hidden'); $('#moreDot')?.classList.remove('hidden'); }
-    if (document.hidden) playPing();
+    if (document.hidden) { playPing(); notifyBrowser(m.name, m.text); }
   }
 }
 
@@ -1476,8 +1751,11 @@ function spawnReaction(emoji, fromOther) {
   el.className = 'react-fly';
   el.textContent = emoji;
   el.style.left = (10 + Math.random() * 80) + '%';
+  el.style.setProperty('--drift', Math.round((Math.random() - 0.5) * 120) + 'px');
+  el.style.setProperty('--spin', Math.round((Math.random() - 0.5) * 50) + 'deg');
+  el.style.fontSize = (28 + Math.random() * 14).toFixed(0) + 'px';
   overlay.append(el);
-  setTimeout(() => el.remove(), 2300);
+  setTimeout(() => el.remove(), 2500);
   if (fromOther && document.hidden) playPing();
 }
 </script>
@@ -1598,6 +1876,7 @@ function checkAchievements() {
       profile.achievements[a.id] = Date.now();
       profile.xp += a.xp;
       showToast(`🏆 Ачивка: ${a.name} (+${a.xp} XP)`);
+      window.VH_playAchievementSound?.();
     }
   }
 }
@@ -1609,7 +1888,7 @@ async function awardXp(amount) {
   const after = levelForXp(profile.xp);
   renderProfilePanel();
   await saveProfile();
-  if (after > before) showToast(`🎉 Новый уровень: ${after}!`);
+  if (after > before) { showToast(`🎉 Новый уровень: ${after}!`); window.VH_playAchievementSound?.(); }
 }
 async function claimDailyBonus() {
   if (!profile) return;
